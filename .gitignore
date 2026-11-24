@@ -5,3 +5,5 @@ coverage/
 .vscode/
 .idea/
 **/superpowers/*
+playwright-report/
+test-results/
