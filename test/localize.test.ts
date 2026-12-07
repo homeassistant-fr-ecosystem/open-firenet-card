@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   localize,
   pickLanguage,
-  translator,
 } from '../src/localize';
 import { TRANSLATIONS, type TranslationKey } from '../src/locales';
 
@@ -44,16 +43,6 @@ describe('localize', () => {
 
   it('returns the key itself for an unknown key', () => {
     expect(localize('fr', 'nope.not.a.key' as TranslationKey)).toBe('nope.not.a.key');
-  });
-});
-
-describe('translator', () => {
-  it('binds a language', () => {
-    const t = translator('fr');
-    expect(t('button.start')).toBe('Démarrer');
-    expect(t('button.stop')).toBe('Arrêter');
-    const en = translator('en');
-    expect(en('button.start')).toBe('Start');
   });
 });
 

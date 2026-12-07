@@ -262,8 +262,8 @@ entity: climate.open_firenet
 language: en
 ```
 
-Each language lives in its own file under `src/locales/` (e.g. `src/locales/fr.ts`).
-`src/locales/en.ts` is the reference dictionary; every other language must define
+Each language lives in its own file under `src/locales/` (e.g. `src/locales/fr.json`).
+`src/locales/en.json` is the reference dictionary; every other language must define
 all of its keys, and a test checks completeness. The step-by-step guide is in
 [`docs/TRANSLATING.md`](docs/TRANSLATING.md).
 

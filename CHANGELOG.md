@@ -39,6 +39,9 @@ used by the other Open Firenet repositories (`## Non publié`, `### New` /
   back to 1 instead of producing `NaN`.
 - **Editor.** The `status` section is no longer offered as a toggleable section
   (it is always visible).
+- **Code cleanup.** Removed the unused `translator` helper and an unused
+  render-cache field; added render tests for temperature clamping, the
+  step-of-1 fallback, and the power slider driven by number-entity attributes.
 
 ### New
 - **Editor language field.** The visual editor now exposes the `language`
