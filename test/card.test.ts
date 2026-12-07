@@ -248,6 +248,120 @@ describe('open-firenet-card rendering', () => {
       { entity_id: 'climate.open_firenet', hvac_mode: 'off' },
     ]);
   });
+
+  it('clamps the adjusted temperature to min_temp / max_temp', async () => {
+    const calls: Array<[string, string, Record<string, unknown> | undefined]> = [];
+    const el = document.createElement('open-firenet-card') as OpenFirenetCard;
+    el.setConfig({ entity: 'climate.open_firenet' });
+    const hass = makeHass();
+    hass.callService = async (d, s, data) => {
+      calls.push([d, s, data]);
+      return undefined;
+    };
+    el.hass = hass;
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    const buttons = Array.from(
+      el.shadowRoot?.querySelectorAll('.temp-adjust button.icon') ?? [],
+    );
+    const increase = buttons.find((b) =>
+      b.getAttribute('aria-label')?.includes('Augmenter'),
+    );
+    const decrease = buttons.find((b) =>
+      b.getAttribute('aria-label')?.includes('Diminuer'),
+    );
+
+    // At max (28), increasing stays clamped at 28.
+    hass.states['climate.open_firenet'] = st(
+      'climate.open_firenet',
+      'heat',
+      makeHass().states['climate.open_firenet'].attributes,
+    );
+    hass.states['climate.open_firenet'].attributes.temperature = 28;
+    increase!.dispatchEvent(new Event('click'));
+    await el.updateComplete;
+    expect(calls).toContainEqual([
+      'climate',
+      'set_temperature',
+      { entity_id: 'climate.open_firenet', temperature: 28 },
+    ]);
+
+    // At min (14), decreasing stays clamped at 14.
+    hass.states['climate.open_firenet'].attributes.temperature = 14;
+    decrease!.dispatchEvent(new Event('click'));
+    await el.updateComplete;
+    expect(calls).toContainEqual([
+      'climate',
+      'set_temperature',
+      { entity_id: 'climate.open_firenet', temperature: 14 },
+    ]);
+  });
+
+  it('falls back to a step of 1 when target_temp_step is unusable', async () => {
+    const calls: Array<[string, string, Record<string, unknown> | undefined]> = [];
+    const el = document.createElement('open-firenet-card') as OpenFirenetCard;
+    el.setConfig({ entity: 'climate.open_firenet' });
+    const hass = makeHass();
+    hass.callService = async (d, s, data) => {
+      calls.push([d, s, data]);
+      return undefined;
+    };
+    el.hass = hass;
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    (hass.states['climate.open_firenet'].attributes as Record<string, unknown>).target_temp_step = 'abc';
+    const buttons = Array.from(
+      el.shadowRoot?.querySelectorAll('.temp-adjust button.icon') ?? [],
+    );
+    const increase = buttons.find((b) =>
+      b.getAttribute('aria-label')?.includes('Augmenter'),
+    );
+    increase!.dispatchEvent(new Event('click'));
+    await el.updateComplete;
+    // current 22 + fallback step 1 = 23
+    expect(calls).toContainEqual([
+      'climate',
+      'set_temperature',
+      { entity_id: 'climate.open_firenet', temperature: 23 },
+    ]);
+  });
+
+  it('drives the power slider from the number entity attributes', async () => {
+    const calls: Array<[string, string, Record<string, unknown> | undefined]> = [];
+    const el = document.createElement('open-firenet-card') as OpenFirenetCard;
+    el.setConfig({
+      entity: 'climate.open_firenet',
+      sections: ['climate'],
+      expanded_sections: ['climate'],
+    });
+    const hass = makeHass();
+    hass.callService = async (d, s, data) => {
+      calls.push([d, s, data]);
+      return undefined;
+    };
+    el.hass = hass;
+    document.body.appendChild(el);
+    await el.updateComplete;
+
+    const slider = el.shadowRoot?.querySelector(
+      'input[type=range]',
+    ) as HTMLInputElement | null;
+    expect(slider).not.toBeNull();
+    expect(slider!.min).toBe('30');
+    expect(slider!.max).toBe('100');
+    expect(slider!.step).toBe('5');
+    expect(slider!.value).toBe('70');
+
+    slider!.dispatchEvent(new Event('change'));
+    await el.updateComplete;
+    expect(calls).toContainEqual([
+      'number',
+      'set_value',
+      { entity_id: 'number.open_firenet_heating_power', value: 70 },
+    ]);
+  });
 });
 
 describe('card conformance to the Lovelace API', () => {

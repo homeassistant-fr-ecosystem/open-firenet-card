@@ -101,7 +101,6 @@ export class OpenFirenetCard extends LitElement {
     config: OpenFirenetCardConfig;
     entities: unknown;
     devices: unknown;
-    states: unknown;
     result: DiscoveredEntities;
   };
 
@@ -238,19 +237,17 @@ export class OpenFirenetCard extends LitElement {
     const config = this._config;
     const entities = this.hass?.entities;
     const devices = this.hass?.devices;
-    const states = this._stateMap;
     const cache = this._cache;
     if (
       cache &&
       cache.config === config &&
       cache.entities === entities &&
-      cache.devices === devices &&
-      cache.states === states
+      cache.devices === devices
     ) {
       return cache.result;
     }
     const result = discoverEntities(this.hass, config);
-    this._cache = { config, entities, devices, states, result };
+    this._cache = { config, entities, devices, result };
     return result;
   }
 

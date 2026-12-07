@@ -38,13 +38,6 @@ export function localize(
   return text;
 }
 
-/** Curried translator bound to one language, for use in render methods. */
-export function translator(
-  lang: SupportedLanguage,
-): (key: TranslationKey, params?: Record<string, string | number>) => string {
-  return (key, params) => localize(lang, key, params);
-}
-
 export type { TranslationKey } from './locales';
 export { TRANSLATIONS, DURATION_UNITS, SUPPORTED_LANGUAGES } from './locales';
 export type { DurationUnits, SupportedLanguage } from './locales';
