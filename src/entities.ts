@@ -33,11 +33,13 @@ export type Role =
   | 'frost_protection_temperature'
   | 'room_temperature_offset'
   | 'bake_target_temperature'
+  | 'target_temperature'
   | 'multiair_1'
   | 'multiair_2'
   | 'multiair_1_area'
   | 'multiair_2_area'
   | 'heating_schedule'
+  | 'power'
   | 'frost_protection';
 
 interface RoleSpec {
@@ -72,11 +74,13 @@ export const ROLES: Record<Role, RoleSpec> = {
   frost_protection_temperature: { domain: 'number', key: 'frost_protection_temperature' },
   room_temperature_offset: { domain: 'number', key: 'room_temperature_offset' },
   bake_target_temperature: { domain: 'number', key: 'bake_target_temperature' },
+  target_temperature: { domain: 'sensor', key: 'target_temperature' },
   multiair_1: { domain: 'fan', key: 'multiair_1' },
   multiair_2: { domain: 'fan', key: 'multiair_2' },
   multiair_1_area: { domain: 'number', key: 'multiair_1_area' },
   multiair_2_area: { domain: 'number', key: 'multiair_2_area' },
   heating_schedule: { domain: 'switch', key: 'heating_schedule' },
+  power: { domain: 'switch', key: 'power' },
   frost_protection: { domain: 'switch', key: 'frost_protection' },
 };
 

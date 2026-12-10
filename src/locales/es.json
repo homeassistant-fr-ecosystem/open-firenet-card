@@ -50,6 +50,8 @@
   "aria.increase_target": "Aumentar la consigna",
   "switch.heating_schedule": "Calefacción programada",
   "switch.frost_protection": "Antihielo",
+  "switch.power": "Encendido",
+  "sensor.target_temperature": "Temperatura objetivo",
   "preset.manual": "Manual",
   "preset.auto": "Auto",
   "preset.comfort": "Confort",

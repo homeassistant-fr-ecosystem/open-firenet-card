@@ -40,6 +40,8 @@ function makeHass(): HomeAssistant {
     reg('number.open_firenet_multiair_1_convection_trim', 'multiair_1_area'),
     reg('switch.open_firenet_heating_schedule', 'heating_schedule'),
     reg('switch.open_firenet_frost_protection', 'frost_protection'),
+    reg('switch.open_firenet_power', 'power'),
+    reg('sensor.open_firenet_target_temperature', 'target_temperature'),
   ];
   const entities: Record<string, EntityRegistryEntry> = {};
   for (const e of entries) {
@@ -114,6 +116,11 @@ function makeHass(): HomeAssistant {
         'switch.open_firenet_frost_protection',
         'off',
       ),
+      'switch.open_firenet_power': st('switch.open_firenet_power', 'on'),
+      'sensor.open_firenet_target_temperature': st(
+        'sensor.open_firenet_target_temperature',
+        '25',
+      ),
     },
     entities,
     devices: { dev1: { id: 'dev1', name: 'Poêle salon', model: 'RIKA DOMO' } },
@@ -169,6 +176,41 @@ describe('open-firenet-card rendering', () => {
       el.shadowRoot?.querySelectorAll('.tile.clickable') ?? [],
     ).find((t) => t.textContent?.includes('Fonctionnement bois'));
     expect(tile).toBeDefined();
+  });
+
+  it('shows the target temperature tile', async () => {
+    const el = await mount({});
+    const tiles = Array.from(el.shadowRoot?.querySelectorAll('.tile') ?? []);
+    const targetTile = tiles.find((t) =>
+      t.textContent?.includes('Consigne') && t.textContent?.includes('25 °C'),
+    );
+    expect(targetTile).toBeDefined();
+  });
+
+  it('shows the stove power switch and toggles it', async () => {
+    const calls: Array<[string, string, Record<string, unknown> | undefined]> = [];
+    const el = await mount({ expanded_sections: ['schedule'] });
+    el.hass.callService = async (d, s, data) => {
+      calls.push([d, s, data]);
+      return undefined;
+    };
+    await el.updateComplete;
+
+    expect(text(el)).toContain('Marche-arrêt');
+
+    const buttons = Array.from(el.shadowRoot?.querySelectorAll('button') ?? []);
+    const power = buttons.find((b) =>
+      b.getAttribute('aria-label')?.includes('Marche-arrêt'),
+    );
+    expect(power).toBeDefined();
+    power!.dispatchEvent(new Event('click'));
+    await el.updateComplete;
+
+    expect(calls).toContainEqual([
+      'switch',
+      'turn_off',
+      { entity_id: 'switch.open_firenet_power' },
+    ]);
   });
 
   it('exposes interactive controls by default', async () => {

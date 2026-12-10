@@ -50,6 +50,8 @@
   "aria.increase_target": "Augmenter la consigne",
   "switch.heating_schedule": "Chauffage programmé",
   "switch.frost_protection": "Hors-gel",
+  "switch.power": "Marche-arrêt",
+  "sensor.target_temperature": "Consigne cible",
   "preset.manual": "Manuel",
   "preset.auto": "Auto",
   "preset.comfort": "Confort",

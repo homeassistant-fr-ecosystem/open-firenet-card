@@ -50,6 +50,8 @@
   "aria.increase_target": "Increase the target temperature",
   "switch.heating_schedule": "Heating schedule",
   "switch.frost_protection": "Frost protection",
+  "switch.power": "Power",
+  "sensor.target_temperature": "Target Temperature",
   "preset.manual": "Manual",
   "preset.auto": "Auto",
   "preset.comfort": "Comfort",
