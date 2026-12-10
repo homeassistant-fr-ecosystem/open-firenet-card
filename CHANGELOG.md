@@ -13,6 +13,9 @@ used by the other Open Firenet repositories (`## Non publié`, `### New` /
   integration v2.15+.
 
 ### Fixes
+- **Split log operating time.** The "runtime log" sensor ("Fonctionnement
+  bois") now shows the value in hours as reported by the open-firenet
+  integration v2.15+ instead of dividing it by 60.
 - When the configured `entity` does not exist, the card now says so (with the
   entity id) instead of showing an empty card with only its title.
 - A bad `service_interval` value (non-numeric or ≤ 0) no longer draws a `NaN%`

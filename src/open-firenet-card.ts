@@ -1014,7 +1014,7 @@ export class OpenFirenetCard extends LitElement {
         tiles.push(
           this._tile(
             'mdi:fire',
-            `${formatNumber(runtime / 60, 1, this._lang)} h`,
+            `${formatNumber(runtime, 1, this._lang)} h`,
             this._t('caption.log_runtime'),
             this.entities.log_runtime,
             'heat',
