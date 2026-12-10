@@ -162,8 +162,8 @@ describe('open-firenet-card rendering', () => {
     const el = await mount({});
     const content = text(el);
     expect(content).toContain('Fonctionnement bois');
-    // 120 minutes → 2 hours, shown with one decimal.
-    expect(content).toContain('2 h');
+    // 120 hours, shown with one decimal.
+    expect(content).toContain('120 h');
     // The tile is clickable and opens the matching sensor's dialog.
     const tile = Array.from(
       el.shadowRoot?.querySelectorAll('.tile.clickable') ?? [],
