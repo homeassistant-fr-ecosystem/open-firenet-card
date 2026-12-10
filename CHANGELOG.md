@@ -7,6 +7,10 @@ used by the other Open Firenet repositories (`## Non publié`, `### New` /
 ## Non publié
 
 ### New
+- **Stove power switch.** The card now shows the stove's power switch (`switch.open_firenet_power`, "Power") in the Schedule & protection section, so you can turn the stove on or off from the card (open-firenet integration v2.20+).
+- **Target temperature.** The card now shows the comfort-mode target temperature (`sensor.open_firenet_target_temperature`, "Target Temperature") in the Temperatures section (open-firenet integration v2.20+).
+
+### New
 - **Split log operating time.** The card now shows the "runtime log" sensor
   (`sensor.open_firenet_log_runtime`, "Fonctionnement bois") in the
   Consumption & maintenance section, as reported by the open-firenet

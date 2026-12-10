@@ -891,6 +891,18 @@ export class OpenFirenetCard extends LitElement {
         ),
       );
     }
+    const target = this._entity('target_temperature');
+    if (isAvailable(target)) {
+      tiles.push(
+        this._tile(
+          'mdi:thermometer',
+          `${formatNumber(stateNumber(target), 1, this._lang)} °C`,
+          this._t('caption.target'),
+          this.entities.target_temperature,
+          'warm',
+        ),
+      );
+    }
     if (!tiles.length) {
       return nothing;
     }
@@ -1171,7 +1183,8 @@ export class OpenFirenetCard extends LitElement {
   private _renderSchedule(): TemplateResult | typeof nothing {
     const schedule = this._entity('heating_schedule');
     const frost = this._entity('frost_protection');
-    if (!schedule && !frost) {
+    const power = this._entity('power');
+    if (!schedule && !frost && !power) {
       return nothing;
     }
     return html`<div class="tiles">
@@ -1186,6 +1199,12 @@ export class OpenFirenetCard extends LitElement {
         'switch.frost_protection',
         'mdi:snowflake',
         'frost',
+      )}
+      ${this._renderSwitchRow(
+        'power',
+        'switch.power',
+        'mdi:power',
+        'ok',
       )}
     </div>`;
   }
