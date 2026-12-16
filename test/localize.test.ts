@@ -8,6 +8,11 @@ import {
 import { TRANSLATIONS, type TranslationKey } from '../src/locales';
 
 describe('pickLanguage', () => {
+  it('supports Italian and its regional locale', () => {
+    expect(pickLanguage({ language: 'en', locale: { language: 'it-IT' } })).toBe('it');
+    expect(pickLanguage({ language: 'en' }, 'it')).toBe('it');
+  });
+
   it('uses an explicit override first', () => {
     expect(pickLanguage({ language: 'en' }, 'fr')).toBe('fr');
   });
@@ -28,6 +33,11 @@ describe('pickLanguage', () => {
 });
 
 describe('localize', () => {
+  it('translates Italian strings and interpolates parameters', () => {
+    expect(localize('it', 'button.start')).toBe('Avvia');
+    expect(localize('it', 'caption.service_remaining', { value: 320 })).toBe('restano 320 kg');
+  });
+
   it('returns the string in the requested language', () => {
     expect(localize('fr', 'badge.connected')).toBe('Connecté');
     expect(localize('en', 'badge.connected')).toBe('Connected');

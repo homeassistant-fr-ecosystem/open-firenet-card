@@ -137,7 +137,7 @@ stove_state: sensor.open_firenet_stove_state
 | `sections` | `string[]` | all | Order and visibility of the sections (see below). |
 | `expanded_sections` | `string[]` | `climate`, `temperatures`, `consumption` | Sections expanded on load. The others start collapsed (clickable header). `[]` = all collapsed. |
 | `service_interval` | `number` | `1500` | Maintenance interval in kg, for the “Maintenance” section bar. |
-| `language` | `string` | HA locale | Force the card language (`en`, `fr`). Otherwise follows the Home Assistant locale, falling back to English. |
+| `language` | `string` | HA locale | Force the card language (`en`, `fr`, `es`, `it`). Otherwise follows the Home Assistant locale, falling back to English. |
 | *(role)* | `string` | auto | Any role below can take an explicit `entity_id` to force the source. |
 
 ### Sections
@@ -253,7 +253,7 @@ sections:
 ## Language
 
 The card and editor UI follow the Home Assistant language: **English**,
-**French** and **Spanish** are provided, falling back to English for any other
+**French**, **Spanish** and **Italian** are provided, falling back to English for any other
 language. To force a language, use the `language` option:
 
 ```yaml
@@ -262,8 +262,8 @@ entity: climate.open_firenet
 language: en
 ```
 
-Each language lives in its own file under `src/locales/` (e.g. `src/locales/fr.ts`).
-`src/locales/en.ts` is the reference dictionary; every other language must define
+Each language lives in its own file under `src/locales/` (e.g. `src/locales/fr.json`).
+`src/locales/en.json` is the reference dictionary; every other language must define
 all of its keys, and a test checks completeness. The step-by-step guide is in
 [`docs/TRANSLATING.md`](docs/TRANSLATING.md).
 
