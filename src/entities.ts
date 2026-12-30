@@ -39,7 +39,7 @@ export type Role =
   | 'multiair_1_area'
   | 'multiair_2_area'
   | 'heating_schedule'
-  | 'power'
+  | 'pellet_hopper_level'
   | 'frost_protection';
 
 interface RoleSpec {
@@ -82,6 +82,7 @@ export const ROLES: Record<Role, RoleSpec> = {
   heating_schedule: { domain: 'switch', key: 'heating_schedule' },
   power: { domain: 'switch', key: 'power' },
   frost_protection: { domain: 'switch', key: 'frost_protection' },
+  pellet_hopper_level: { domain: 'sensor', key: 'pellet_hopper_level' },
 };
 
 export type DiscoveredEntities = Partial<Record<Role, string>>;
