@@ -102,6 +102,7 @@
   "warning_message": "Warning message",
   "error_message": "Error message",
   "bridge_password": "Bridge password",
+  "bridge_password_hint": "Bridge password (required for firmware 6.0, modifiable in Home Assistant interface)",
   "power_level": "Power level",
   "target_temperature": "Target temperature"
 }

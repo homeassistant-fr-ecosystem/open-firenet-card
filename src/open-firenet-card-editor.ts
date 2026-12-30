@@ -259,6 +259,17 @@ export class OpenFirenetCardEditor extends LitElement {
         </div>
 
         <div class="field">
+          <label class="title">${this._t('editor.bridge_password')}</label>
+          <input
+            type="password"
+            .value=${this._config.bridge_password ?? ''}
+            @input=${(ev: Event) =>
+              this._update({ bridge_password: (ev.target as HTMLInputElement).value })}
+          />
+          <span class="hint">${this._t('editor.bridge_password_hint')}</span>
+        </div>
+
+        <div class="field">
           <label class="title">${this._t('editor.sections')}</label>
           ${COLLAPSIBLE_SECTIONS.map(
             (id) => html`<div class="checkbox-row">
