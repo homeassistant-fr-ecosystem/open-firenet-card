@@ -98,5 +98,10 @@
   "editor.service_interval": "Maintenance interval (kg)",
   "editor.service_interval_hint": "Kilograms of pellets between services. Used for the maintenance bar.",
   "editor.role_overrides": "Entity overrides by role",
-  "editor.role_overrides_hint": "Force a specific entity for a role. Leave empty to use auto-discovery."
+  "editor.role_overrides_hint": "Force a specific entity for a role. Leave empty to use auto-discovery.",
+  "warning_message": "Warning message",
+  "error_message": "Error message",
+  "bridge_password": "Bridge password",
+  "power_level": "Power level",
+  "target_temperature": "Target temperature"
 }
