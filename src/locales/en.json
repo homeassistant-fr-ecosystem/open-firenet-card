@@ -103,5 +103,6 @@
   "error_message": "Error message",
   "bridge_password": "Bridge password",
   "power_level": "Power level",
-  "target_temperature": "Target temperature"
+  "target_temperature": "Target temperature",
+  "firmware_update_queue": "Firmware update pending stove cool-down"
 }
