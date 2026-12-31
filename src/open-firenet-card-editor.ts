@@ -308,7 +308,7 @@ export class OpenFirenetCardEditor extends LitElement {
           <span class="hint">${this._t('editor.role_overrides_hint')}</span>
           <div class="role-overrides">
             ${Object.keys(ROLES).map(
-              (role) => html`<div class="checkbox-row">
+              (role) => html`<div class="checkbox-row role-override">
                 <label for=${`role-override-${role}`}>${role}</label>
                 <input
                   id=${`role-override-${role}`}
