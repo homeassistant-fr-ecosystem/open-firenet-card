@@ -23,6 +23,7 @@ export type Role =
   | 'service_countdown_kg'
   | 'fan_speed_rpm'
   | 'auger_speed_rpm'
+  | 'power'
   | 'power_actual_percent'
   | 'air_flaps_percent'
   | 'air_flaps_target_percent'
