@@ -103,5 +103,6 @@
   "error_message": "Mensaje de error",
   "bridge_password": "Contraseña de la pasarela",
   "power_level": "Nivel de potencia",
-  "target_temperature": "Temperatura objetivo"
+  "target_temperature": "Temperatura objetivo",
+  "firmware_update_queue": "Actualización pendiente de enfriamiento del estufa"
 }

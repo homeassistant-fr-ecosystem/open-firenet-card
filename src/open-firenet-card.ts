@@ -711,6 +711,9 @@ export class OpenFirenetCard extends LitElement {
         ${stateEntity?.attributes?.error_message
           ? html`<span class="error-message">${this._t('error_message')}: ${stateEntity.attributes.error_message}</span>`
           : nothing}
+        ${stateEntity?.attributes?.firmware_update_queue
+          ? html`<span class="firmware-queue">${this._t('firmware_update_queue')}</span>`
+          : nothing}
         <div class="temps">
           <div
             class="temp clickable"
