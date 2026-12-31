@@ -1310,6 +1310,12 @@ window.customCards.push({
   },
 });
 
+// Register the custom element so it can be used in Home Assistant dashboards
+// Use a conditional check to avoid errors if the element is already defined
+if (!customElements.get('open-firenet-card')) {
+  customElements.define('open-firenet-card', OpenFirenetCard);
+}
+
 // Version banner: makes it obvious in the browser console which build is loaded
 // when a user reports an issue.
 // eslint-disable-next-line no-console
