@@ -103,5 +103,6 @@
   "error_message": "Message d'erreur",
   "bridge_password": "Mot de passe de la passerelle",
   "power_level": "Niveau de puissance",
-  "target_temperature": "Consigne de température"
+  "target_temperature": "Consigne de température",
+  "firmware_update_queue": "Mise à jour en attente du refroidissement du poêle"
 }
