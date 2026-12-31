@@ -705,6 +705,12 @@ export class OpenFirenetCard extends LitElement {
               <span class="label">${this._stateLabel(stateEntity, info.labelKey)}</span>
             </span>`
           : nothing}
+        ${stateEntity?.attributes?.warning_message
+          ? html`<span class="warning-message">${this._t('warning_message')}: ${stateEntity.attributes.warning_message}</span>`
+          : nothing}
+        ${stateEntity?.attributes?.error_message
+          ? html`<span class="error-message">${this._t('error_message')}: ${stateEntity.attributes.error_message}</span>`
+          : nothing}
         <div class="temps">
           <div
             class="temp clickable"

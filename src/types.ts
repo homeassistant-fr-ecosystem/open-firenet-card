@@ -19,6 +19,12 @@ export interface HassEntityAttributes {
   /** fan */
   percentage?: number;
   preset_modes_fan?: string[];
+  /** open-firenet specific */
+  warning_message?: string;
+  error_message?: string;
+  bridge_password?: string;
+  power_level?: number;
+  target_temperature?: number;
   [key: string]: unknown;
 }
 
