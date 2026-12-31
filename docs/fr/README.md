@@ -88,7 +88,7 @@ title: Poêle à granulés
 | `sections` | `string[]` | toutes | Ordre et visibilité des sections (voir ci-dessous). |
 | `expanded_sections` | `string[]` | `climate`, `temperatures`, `consumption` | Sections dépliées au démarrage. Les autres démarrent repliées (en-tête cliquable). `[]` = tout replié. |
 | `service_interval` | `number` | `1500` | Intervalle d'entretien en kg, pour la barre de la section « Entretien ». |
-| `language` | `string` | locale HA | Force la langue de la carte (`en`, `fr`). Sinon suit la locale de Home Assistant, avec repli sur l'anglais. |
+| `language` | `string` | locale HA | Force la langue de la carte (`en`, `fr`, `es`, `it`). Sinon suit la locale de Home Assistant, avec repli sur l'anglais. |
 | *(rôle)* | `string` | auto | N'importe quel rôle ci-dessous peut recevoir un `entity_id` explicite pour forcer la source. |
 
 ### Sections
@@ -145,7 +145,7 @@ Voir [`example-dashboard.yaml`](example-dashboard.yaml).
 ## Langue
 
 L'interface de la carte et de l'éditeur suit la langue de Home Assistant :
-**français**, **anglais** et **espagnol** sont fournis, avec repli sur l'anglais
+**français**, **anglais**, **espagnol** et **italien** sont fournis, avec repli sur l'anglais
 pour toute autre langue. Pour forcer une langue, utilisez l'option `language` :
 
 ```yaml
@@ -155,7 +155,7 @@ language: en
 ```
 
 Chaque langue a son propre fichier sous `src/locales/` (par exemple
-`src/locales/fr.ts`). `src/locales/en.ts` est le dictionnaire de référence ;
+`src/locales/fr.json`). `src/locales/en.json` est le dictionnaire de référence ;
 chaque autre langue doit définir toutes ses clés, et un test vérifie la
 complétude.
 
