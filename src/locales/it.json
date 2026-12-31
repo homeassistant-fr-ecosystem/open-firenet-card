@@ -94,7 +94,7 @@
   "sensor.target_temperature": "Temperatura target",
   "editor.sections_hint": "La sezione  è toujours visible.",
   "editor.language": "Lingua",
-  "editor.language_hint": "Forza la lingua della scheda (en, fr, es). Segue Home Assistant par défaut.",
+  "editor.language_hint": "Forza la lingua della scheda (en, fr, es, it). Segue Home Assistant par défaut.",
   "editor.service_interval": "Intervalle de maintenance (kg)",
   "editor.service_interval_hint": "Kilogrammes de pellets entre les services. Utilisé pour la barre de maintenance.",
   "editor.role_overrides": "Débordements de rôle par entité",
