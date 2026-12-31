@@ -98,5 +98,10 @@
   "editor.service_interval": "Intervalo de mantenimiento (kg)",
   "editor.service_interval_hint": "Kilogramos de pellets entre servicios. Se usa para la barra de mantenimiento.",
   "editor.role_overrides": "Reemplazos de entidad por rol",
-  "editor.role_overrides_hint": "Forzar una entidad específica para un rol. Déjelo vacío para usar el descubrimiento automático."
+  "editor.role_overrides_hint": "Forzar una entidad específica para un rol. Déjelo vacío para usar el descubrimiento automático.",
+  "warning_message": "Mensaje de aviso",
+  "error_message": "Mensaje de error",
+  "bridge_password": "Contraseña de la pasarela",
+  "power_level": "Nivel de potencia",
+  "target_temperature": "Temperatura objetivo"
 }
