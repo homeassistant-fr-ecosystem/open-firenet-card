@@ -89,5 +89,21 @@
   "editor.section.bridge": "Bridge (Wi-Fi, tempo di attività, collegamento)",
   "editor.section.schedule": "Programmazione e protezione antigelo",
   "editor.expanded_sections": "Espansione predefinita",
-  "editor.expanded_sections_hint": "Le altre sezioni sono inizialmente compresse; fai clic sul titolo di una sezione per espanderla."
+  "editor.expanded_sections_hint": "Le altre sezioni sono inizialmente compresse; fai clic sul titolo di una sezione per espanderla.",
+  "switch.power": "Potenza",
+  "sensor.target_temperature": "Temperatura target",
+  "editor.sections_hint": "La sezione  è toujours visible.",
+  "editor.language": "Lingua",
+  "editor.language_hint": "Forza la lingua della scheda (en, fr, es). Segue Home Assistant par défaut.",
+  "editor.service_interval": "Intervalle de maintenance (kg)",
+  "editor.service_interval_hint": "Kilogrammes de pellets entre les services. Utilisé pour la barre de maintenance.",
+  "editor.role_overrides": "Débordements de rôle par entité",
+  "editor.role_overrides_hint": "Forcez une entité spécifique pour un rôle. Laissez vide pour utiliser la découverte automatique.",
+  "warning_message": "Message d'avertissement",
+  "error_message": "Message d'erreur",
+  "bridge_password": "Mot de passe de la passerelle",
+  "bridge_password_hint": "Mot de passe de la passerelle (nécessaire pour le firmware 6.0, modifiable dans l'interface Home Assistant)",
+  "power_level": "Niveau de puissance",
+  "target_temperature": "Température cible",
+  "firmware_update_queue": "Mise à jour firmware en attente refroidissement de la cuisinière"
 }
