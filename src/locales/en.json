@@ -99,6 +99,7 @@
   "editor.service_interval_hint": "Kilograms of pellets between services. Used for the maintenance bar.",
   "editor.role_overrides": "Entity overrides by role",
   "editor.role_overrides_hint": "Force a specific entity for a role. Leave empty to use auto-discovery.",
+  "editor.role_overrides_auto": "Auto-detected: {entity}",
   "warning_message": "Warning message",
   "error_message": "Error message",
   "bridge_password": "Bridge password",

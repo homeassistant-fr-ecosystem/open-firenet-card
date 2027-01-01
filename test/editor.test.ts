@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '../src/open-firenet-card-editor';
 import type { OpenFirenetCardEditor } from '../src/open-firenet-card-editor';
+import { ROLES, type Role } from '../src/entities';
 import type { EntityRegistryEntry, HassEntity, HomeAssistant } from '../src/types';
 
 function reg(id: string, translationKey: string, deviceId = 'dev1'): EntityRegistryEntry {
@@ -37,20 +38,87 @@ function makeHass(): HomeAssistant {
   };
 }
 
-async function mountEditor(): Promise<OpenFirenetCardEditor> {
+async function mountEditor(
+  config: Record<string, unknown> = { entity: 'climate.open_firenet', show_controls: true },
+): Promise<OpenFirenetCardEditor> {
   const el = document.createElement('open-firenet-card-editor') as OpenFirenetCardEditor;
-  el.setConfig({ entity: 'climate.open_firenet', show_controls: true });
+  el.setConfig(config as never);
   el.hass = makeHass();
   document.body.appendChild(el);
   await el.updateComplete;
   return el;
 }
 
+function rolePickers(el: OpenFirenetCardEditor): Array<HTMLElement & Record<string, unknown>> {
+  return Array.from(
+    el.shadowRoot?.querySelectorAll('ha-entity-picker') ?? [],
+  ) as Array<HTMLElement & Record<string, unknown>>;
+}
+
 describe('open-firenet-card-editor', () => {
-  it('uses only native controls (no ha-entity-picker dependency)', async () => {
+  it('renders a domain-filtered ha-entity-picker for every role', async () => {
     const el = await mountEditor();
-    expect(el.shadowRoot?.querySelector('ha-entity-picker')).toBeNull();
-    expect(el.shadowRoot?.querySelector('input[type=text]')).not.toBeNull();
+    const roles = Object.keys(ROLES) as Role[];
+    const pickers = rolePickers(el);
+    expect(pickers).toHaveLength(roles.length);
+    roles.forEach((role, index) => {
+      expect(pickers[index].includeDomains).toEqual([ROLES[role].domain]);
+      expect(pickers[index].label).toBe(role);
+    });
+  });
+
+  it('keeps role overrides collapsed by default and opens them when one is set', async () => {
+    const collapsed = await mountEditor();
+    const details = collapsed.shadowRoot?.querySelector(
+      'details.role-overrides-panel',
+    ) as HTMLDetailsElement;
+    expect(details.hasAttribute('open')).toBe(false);
+
+    const withOverride = await mountEditor({
+      entity: 'climate.open_firenet',
+      room_temperature: 'sensor.custom_room',
+    });
+    const openDetails = withOverride.shadowRoot?.querySelector(
+      'details.role-overrides-panel',
+    ) as HTMLDetailsElement;
+    expect(openDetails.hasAttribute('open')).toBe(true);
+  });
+
+  it('shows the configured override and the auto-detected entity as helper', async () => {
+    const el = await mountEditor({
+      entity: 'climate.open_firenet',
+      room_temperature: 'sensor.custom_room',
+    });
+    const roles = Object.keys(ROLES) as Role[];
+    const pickers = rolePickers(el);
+    expect(pickers[roles.indexOf('room_temperature')].value).toBe('sensor.custom_room');
+    const statePicker = pickers[roles.indexOf('stove_state')];
+    expect(statePicker.value).toBe('');
+    expect(String(statePicker.helper)).toContain('sensor.open_firenet_stove_state');
+  });
+
+  it('fires config-changed with the role override and removes it when cleared', async () => {
+    const el = await mountEditor();
+    let received: Record<string, unknown> | undefined;
+    el.addEventListener('config-changed', (ev) => {
+      received = (ev as CustomEvent).detail.config;
+    });
+    const roles = Object.keys(ROLES) as Role[];
+    const index = roles.indexOf('room_temperature');
+
+    rolePickers(el)[index].dispatchEvent(
+      new CustomEvent('value-changed', { detail: { value: 'sensor.custom_room' } }),
+    );
+    expect(received?.room_temperature).toBe('sensor.custom_room');
+    expect(received?.entity).toBe('climate.open_firenet');
+
+    el.setConfig(received as never);
+    await el.updateComplete;
+    rolePickers(el)[index].dispatchEvent(
+      new CustomEvent('value-changed', { detail: { value: '' } }),
+    );
+    expect(received).toBeDefined();
+    expect('room_temperature' in (received as object)).toBe(false);
   });
 
   it('offers the open_firenet entities as anchor suggestions', async () => {

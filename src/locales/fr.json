@@ -99,6 +99,7 @@
   "editor.service_interval_hint": "Kilogrammes de granulés entre deux entretiens. Utilisé pour la barre de maintenance.",
   "editor.role_overrides": "Remplacements d'entité par rôle",
   "editor.role_overrides_hint": "Forcer une entité spécifique pour un rôle. Laissez vide pour utiliser la découverte automatique.",
+  "editor.role_overrides_auto": "Détecté automatiquement : {entity}",
   "warning_message": "Message d'avertissement",
   "error_message": "Message d'erreur",
   "bridge_password": "Mot de passe de la passerelle",

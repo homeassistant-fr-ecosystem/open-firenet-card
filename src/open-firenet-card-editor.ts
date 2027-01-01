@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { DEFAULT_EXPANDED_SECTIONS, DOMAIN } from './const';
-import { ROLES, type Role } from './entities';
+import { discoverEntities, ROLES, type Role } from './entities';
 import { localize, pickLanguage, type SupportedLanguage, type TranslationKey } from './localize';
 import {
   COLLAPSIBLE_SECTIONS,
@@ -31,8 +31,9 @@ interface AnchorOption {
 /**
  * Visual editor for the Open Firenet card.
  * Registered as `open-firenet-card-editor` and returned by the card's
- * `getConfigElement()`. Uses only native form controls: it does not depend on
- * any `ha-*` element besides the card container itself.
+ * `getConfigElement()`. Native form controls are used for the general options;
+ * role overrides use Home Assistant's `ha-entity-picker`, filtered to the
+ * entity domain of each role.
  */
 @customElement('open-firenet-card-editor')
 export class OpenFirenetCardEditor extends LitElement {
@@ -77,21 +78,38 @@ export class OpenFirenetCardEditor extends LitElement {
       width: 18px;
       height: 18px;
     }
-    .checkbox-row.role-override input[type='text'] {
-      width: auto;
-      flex: 1;
-      min-width: 120px;
+    .role-overrides-panel {
+      border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
+      border-radius: 8px;
+      padding: 8px 12px;
     }
-    .checkbox-row.role-override label {
-      font-size: 0.8rem;
-      min-width: 110px;
-      color: var(--primary-text-color);
+    .role-overrides-panel > summary {
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .role-overrides-panel > summary .title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--secondary-text-color);
+    }
+    .role-overrides-panel > .hint {
+      display: block;
+      margin-top: 2px;
     }
     .role-overrides {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 8px;
-      margin-top: 4px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .role-override {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .role-override ha-entity-picker {
+      display: block;
+      width: 100%;
     }
     .hint {
       font-size: 0.78rem;
@@ -103,19 +121,35 @@ export class OpenFirenetCardEditor extends LitElement {
 
   @state() private _config?: OpenFirenetCardConfig;
 
+  @state() private _overridesOpen = false;
+
   private static _datalistCounter = 0;
   private readonly _datalistId = `ofn-entities-${OpenFirenetCardEditor._datalistCounter++}`;
 
   public setConfig(config: OpenFirenetCardConfig): void {
+    const hadOverrides = this._roleOverrideCount > 0;
     this._config = config;
+    if (!hadOverrides && this._roleOverrideCount > 0) {
+      this._overridesOpen = true;
+    }
   }
 
   private get _lang(): SupportedLanguage {
     return pickLanguage(this.hass, this._config?.language as string | undefined);
   }
 
-  private _t(key: TranslationKey): string {
-    return localize(this._lang, key);
+  private _t(key: TranslationKey, params?: Record<string, string | number>): string {
+    return localize(this._lang, key, params);
+  }
+
+  private get _roleOverrideCount(): number {
+    const config = this._config;
+    if (!config) {
+      return 0;
+    }
+    return (Object.keys(ROLES) as Role[]).filter(
+      (role) => typeof config[role] === 'string' && config[role],
+    ).length;
   }
 
   private _nameFor(id: string): string {
@@ -182,7 +216,22 @@ export class OpenFirenetCardEditor extends LitElement {
   }
 
   private _setRoleOverride(role: Role, value: string): void {
-    this._update({ [role]: value || undefined });
+    if (!this._config) {
+      return;
+    }
+    const config: OpenFirenetCardConfig = { ...this._config };
+    if (value) {
+      config[role] = value;
+    } else {
+      delete config[role];
+    }
+    this.dispatchEvent(
+      new CustomEvent('config-changed', {
+        detail: { config },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   protected override render(): TemplateResult | typeof nothing {
@@ -190,6 +239,7 @@ export class OpenFirenetCardEditor extends LitElement {
       return nothing;
     }
     const options = this._anchorOptions;
+    const discovered = this.hass ? discoverEntities(this.hass, this._config) : {};
     return html`
       <div class="form">
         <div class="field">
@@ -303,24 +353,47 @@ export class OpenFirenetCardEditor extends LitElement {
           <span class="hint">${this._t('editor.expanded_sections_hint')}</span>
         </div>
 
-        <div class="field">
-          <label class="title">${this._t('editor.role_overrides')}</label>
+        <details
+          class="field role-overrides-panel"
+          ?open=${this._overridesOpen}
+          @toggle=${(ev: Event) => {
+            this._overridesOpen = (ev.target as HTMLDetailsElement).open;
+          }}
+        >
+          <summary>
+            <span class="title">
+              ${this._t('editor.role_overrides')}${this._roleOverrideCount
+                ? ` (${this._roleOverrideCount})`
+                : ''}
+            </span>
+          </summary>
           <span class="hint">${this._t('editor.role_overrides_hint')}</span>
           <div class="role-overrides">
-            ${Object.keys(ROLES).map(
-              (role) => html`<div class="checkbox-row role-override">
-                <label for=${`role-override-${role}`}>${role}</label>
-                <input
-                  id=${`role-override-${role}`}
-                  type="text"
-                  .value=${String(this._config?.[role] ?? '')}
-                  @input=${(ev: Event) =>
-                    this._setRoleOverride(role as Role, (ev.target as HTMLInputElement).value)}
-                />
-              </div>`,
-            )}
+            ${(Object.keys(ROLES) as Role[]).map((role) => {
+              const configured = this._config?.[role];
+              const override = typeof configured === 'string' ? configured : '';
+              const auto = discovered[role];
+              const helper =
+                !override && auto
+                  ? this._t('editor.role_overrides_auto', { entity: auto })
+                  : undefined;
+              return html`<div class="role-override">
+                <ha-entity-picker
+                  .hass=${this.hass}
+                  .value=${override}
+                  .label=${role}
+                  .includeDomains=${[ROLES[role].domain]}
+                  .helper=${helper}
+                  allow-custom-entity
+                  @value-changed=${(ev: CustomEvent<{ value?: string }>) => {
+                    ev.stopPropagation();
+                    this._setRoleOverride(role, ev.detail?.value ?? '');
+                  }}
+                ></ha-entity-picker>
+              </div>`;
+            })}
           </div>
-        </div>
+        </details>
       </div>
     `;
   }

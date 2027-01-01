@@ -99,6 +99,7 @@
   "editor.service_interval_hint": "Chilogrammi di pellet tra una manutenzione e l'altra. Utilizzato per la barra di manutenzione.",
   "editor.role_overrides": "Sostituzioni entità per ruolo",
   "editor.role_overrides_hint": "Forza un'entità specifica per un ruolo. Lascia vuoto per utilizzare il rilevamento automatico.",
+  "editor.role_overrides_auto": "Rilevato automaticamente: {entity}",
   "warning_message": "Messaggio di avviso",
   "error_message": "Messaggio di errore",
   "bridge_password": "Password del bridge",

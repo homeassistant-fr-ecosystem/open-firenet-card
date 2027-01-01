@@ -169,14 +169,19 @@ state — and clicking it opens the matching entity dialog.
 `fan_speed_rpm`, `auger_speed_rpm`, `power_actual_percent`, `air_flaps_percent`,
 `air_flaps_target_percent`, `wifi_rssi`, `uptime_seconds`, `heating_power`,
 `setback_temperature`, `frost_protection_temperature`, `room_temperature_offset`,
-`bake_target_temperature`, `multiair_1`, `multiair_2`, `multiair_1_area`,
-`multiair_2_area`, `heating_schedule`, `frost_protection`.
+`bake_target_temperature`, `target_temperature`, `multiair_1`, `multiair_2`,
+`multiair_1_area`, `multiair_2_area`, `heating_schedule`, `pellet_hopper_level`,
+`frost_protection`, `power`.
 
 Add one as a top-level option to force its source, e.g.:
 
 ```yaml
 room_temperature: sensor.salon_temperature
 ```
+
+In the visual editor, the same overrides live in the collapsed **Entity overrides
+by role** panel: each role has a domain-filtered entity picker, and the
+auto-detected entity is shown as helper text while the field is empty.
 
 ## Required entities
 
@@ -276,9 +281,16 @@ npm test          # unit + render tests (Vitest)
 npm run typecheck # TypeScript check
 npm run lint      # ESLint (src and test)
 npm run watch     # continuous build
+npm run demo      # build + local demo page (no Home Assistant needed)
 ```
 
 During development, point the Lovelace resource at `dist/open-firenet-card.js`.
+
+To preview the card outside Home Assistant, run `npm run demo` and open
+<http://localhost:5173/demo/>: the page mounts the built card against a mocked
+`hass` (all sections populated, interactive controls, language and dark-theme
+selectors). The visual editor itself still needs Home Assistant's frontend for
+`ha-entity-picker`.
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow, and
 [`CHANGELOG.md`](CHANGELOG.md) for the history.
