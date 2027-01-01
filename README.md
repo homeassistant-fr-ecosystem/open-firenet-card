@@ -289,8 +289,9 @@ During development, point the Lovelace resource at `dist/open-firenet-card.js`.
 To preview the card outside Home Assistant, run `npm run demo` and open
 <http://localhost:5173/demo/>: the page mounts the built card against a mocked
 `hass` (all sections populated, interactive controls, language and dark-theme
-selectors). The visual editor itself still needs Home Assistant's frontend for
-`ha-entity-picker`.
+selectors). <http://localhost:5173/demo/editor.html> previews the visual editor
+with a local stub for `ha-entity-picker`; real Home Assistant uses its own
+component.
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow, and
 [`CHANGELOG.md`](CHANGELOG.md) for the history.
