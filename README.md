@@ -4,8 +4,18 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/homeassistant-fr-ecosystem/open-firenet-card/actions/workflows/ci.yml/badge.svg)](https://github.com/homeassistant-fr-ecosystem/open-firenet-card/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/homeassistant-fr-ecosystem/open-firenet-card)](https://github.com/homeassistant-fr-ecosystem/open-firenet-card/releases/latest)
+[![Validate](https://github.com/homeassistant-fr-ecosystem/open-firenet-card/actions/workflows/validate.yml/badge.svg)](https://github.com/homeassistant-fr-ecosystem/open-firenet-card/actions/workflows/validate.yml)
+[![Add to Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=homeassistant-fr-ecosystem&repository=open-firenet-card&category=plugin)
 
 **English** · [Français](docs/fr/README.md)
+
+<p align="center">
+  <b>Libre et open source.</b> Supportez le projet avec une ⭐ sur
+  <a href="https://github.com/homeassistant-fr-ecosystem/open-firenet-card">GitHub</a> —
+  cela aide d'autres utilisateurs à le découvrir.
+</p>
 
 A Lovelace card for the Home Assistant integration
 [open-firenet-ha](https://github.com/openfirenet/open-firenet-ha): it shows the
@@ -45,17 +55,31 @@ theme and language.*
 - **Visual editor**: configure the entity, sections and controls from the UI,
   without writing YAML.
 
+## Prerequisites
+
+Before installing the card, make sure you have:
+
+- **Home Assistant** with the
+  [open-firenet-ha](https://github.com/openfirenet/open-firenet-ha) integration
+  installed and configured.
+- An **Open Firenet bridge** connected to a working **RIKA pellet stove**.
+- At least one **anchor entity** (by default `climate.open_firenet`) so the card
+  can discover every entity of the same device.
+
 ## Installation
 
 See the detailed guide: [`docs/installation.md`](docs/installation.md).
 
 ### Via HACS (recommended)
 
-1. HACS → **Dashboard** → ⋮ → **Custom repositories**.
-2. Add `https://github.com/openfirenet/open-firenet-card` with category
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=homeassistant-fr-ecosystem&repository=open-firenet-card&category=plugin)
+
+1. Click the badge above (or go to HACS → **Dashboard** → ⋮ → **Custom
+   repositories**) to add the repository
+   `https://github.com/homeassistant-fr-ecosystem/open-firenet-card` with category
    **Lovelace / Dashboard**.
-3. Search for **Open Firenet Card** and install it.
-4. The resource is added automatically. Otherwise, add it manually:
+2. Search for **Open Firenet Card** and install it.
+3. The resource is added automatically. Otherwise, add it manually:
    `/hacsfiles/open-firenet-card/open-firenet-card.js`, type **JavaScript module**.
 
 ### Manual installation
@@ -146,12 +170,12 @@ stove_state: sensor.open_firenet_stove_state
 |---|---|
 | `status` | Stove state, flame, ambient temperature, target |
 | `climate` | On/off, target ±, mode, power |
-| `temperatures` | Ambient, combustion chamber, mainboard |
+| `temperatures` | Ambient, combustion chamber, mainboard, target temperature |
 | `fans` | MultiAir 1 & 2 fans (on/off, speed, trim) |
-| `consumption` | Pellets consumed, operating hours, maintenance |
+| `consumption` | Pellets consumed, operating hours, split log time, maintenance |
 | `mechanics` | Flue draft (rpm), auger (rpm), air flaps |
 | `bridge` | Wi-Fi (RSSI), uptime, stove link |
-| `schedule` | Heating schedule, frost protection |
+| `schedule` | Heating schedule, frost protection, stove power switch |
 
 The **`status`** section is always visible. All the others are **collapsible**:
 only those listed in `expanded_sections` are expanded on load, the others show
@@ -166,12 +190,10 @@ state — and clicking it opens the matching entity dialog.
 `climate`, `stove_state`, `connected`, `burning`, `problem`, `hopper_lid`,
 `room_temperature`, `combustion_temperature`, `board_temperature`,
 `pellets_total_kg`, `pellet_hours`, `log_runtime`, `service_countdown_kg`,
-`fan_speed_rpm`, `auger_speed_rpm`, `power_actual_percent`, `air_flaps_percent`,
-`air_flaps_target_percent`, `wifi_rssi`, `uptime_seconds`, `heating_power`,
-`setback_temperature`, `frost_protection_temperature`, `room_temperature_offset`,
-`bake_target_temperature`, `target_temperature`, `multiair_1`, `multiair_2`,
-`multiair_1_area`, `multiair_2_area`, `heating_schedule`, `pellet_hopper_level`,
-`frost_protection`, `power`.
+`fan_speed_rpm`, `auger_speed_rpm`, `power`, `power_actual_percent`,
+`air_flaps_percent`, `air_flaps_target_percent`, `wifi_rssi`, `uptime_seconds`,
+`heating_power`, `target_temperature`, `multiair_1`, `multiair_2`,
+`multiair_1_area`, `multiair_2_area`, `heating_schedule`, `frost_protection`.
 
 Add one as a top-level option to force its source, e.g.:
 
@@ -192,12 +214,14 @@ From the anchor entity it auto-discovers every entity of the same device:
 - `climate.open_firenet` — stove control (anchor)
 - `sensor.open_firenet_stove_state` — state
 - `sensor.open_firenet_room_temperature` — ambient temperature
-- `sensor.open_firenet_combustion_temperature` — combustion chamber
+- `sensor.open_firenet_combustion_chamber_temperature` — combustion chamber
 - `sensor.open_firenet_board_temperature` — mainboard
-- `sensor.open_firenet_pellets_total_kg` — pellets consumed
-- `sensor.open_firenet_pellet_hours` — operating hours
+- `sensor.open_firenet_pellets_consumed` — pellets consumed
+- `sensor.open_firenet_pellet_operating_hours` — operating hours
+- `sensor.open_firenet_log_runtime` — split log operating time
+- `sensor.open_firenet_target_temperature` — target temperature
 - `binary_sensor.open_firenet_connected` — Wi-Fi link
-- `sensor.open_firenet_wifi_rssi` — signal strength
+- `sensor.open_firenet_wifi_signal_strength` — signal strength
 - `fan.open_firenet_multiair_1` / `fan.open_firenet_multiair_2` — MultiAir fans
 - …and more (mechanics, schedule, maintenance counters)
 
@@ -257,9 +281,17 @@ sections:
 
 ## Language
 
-The card and editor UI follow the Home Assistant language: **English**,
-**French**, **Spanish** and **Italian** are provided, falling back to English for any other
-language. To force a language, use the `language` option:
+The card and editor UI follow the Home Assistant language. The following
+translations are provided, falling back to English for any other language:
+
+| Language | Code |
+|---|---|
+| English | `en` |
+| Français | `fr` |
+| Español | `es` |
+| Italiano | `it` |
+
+To force a language, use the `language` option:
 
 ```yaml
 type: custom:open-firenet-card
@@ -271,6 +303,21 @@ Each language lives in its own file under `src/locales/` (e.g. `src/locales/fr.j
 `src/locales/en.json` is the reference dictionary; every other language must define
 all of its keys, and a test checks completeness. The step-by-step guide is in
 [`docs/TRANSLATING.md`](docs/TRANSLATING.md).
+
+Contributions for additional languages are welcome!
+
+## Credits
+
+**RIKA** is a trademark of RIKA Innovative Ofentechnik; **Open Firenet** is a
+trademark of the Open Firenet project. This card uses their names and logos only
+to identify the supported stove and bridge. This project is not affiliated with
+or endorsed by RIKA or Open Firenet.
+
+## Support
+
+This project is free and open source. If you find it useful, please
+[star the repository on GitHub ⭐](https://github.com/homeassistant-fr-ecosystem/open-firenet-card)
+— it helps others discover it.
 
 ## Development
 

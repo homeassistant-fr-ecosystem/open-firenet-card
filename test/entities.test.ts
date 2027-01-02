@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { discoverEntities, findAnchorEntity } from '../src/entities';
+import { discoverEntities, findAnchorEntity, ROLES, type Role } from '../src/entities';
 import type { EntityRegistryEntry, HassEntity, HomeAssistant } from '../src/types';
 
 function entry(
@@ -64,6 +64,20 @@ describe('findAnchorEntity', () => {
     expect(findAnchorEntity(makeHass(), { entity: 'sensor.open_firenet_stove_state' })).toBe(
       'sensor.open_firenet_stove_state',
     );
+  });
+
+  it('does not guess when several stoves are registered', () => {
+    const hass = makeHass();
+    delete hass.entities!['climate.open_firenet'];
+    hass.entities!['climate.stove_one'] = entry('climate.stove_one', 'open_firenet', 'dev1');
+    hass.entities!['climate.stove_two'] = entry('climate.stove_two', 'open_firenet', 'dev2');
+    expect(findAnchorEntity(hass, {})).toBeUndefined();
+  });
+
+  it('prefers the canonical climate id when several stoves are registered', () => {
+    const hass = makeHass();
+    hass.entities!['climate.stove_two'] = entry('climate.stove_two', 'open_firenet', 'dev2');
+    expect(findAnchorEntity(hass, {})).toBe('climate.open_firenet');
   });
 });
 
@@ -137,5 +151,59 @@ describe('discoverEntities', () => {
     hass.states['climate.poele'] = state('climate.poele');
     const found = discoverEntities(hass, {});
     expect(found.climate).toBe('climate.poele');
+  });
+
+  it('does not mix in another stove when the anchor has no device binding', () => {
+    const hass = makeHass();
+    hass.entities = {
+      'climate.open_firenet': {
+        entity_id: 'climate.open_firenet',
+        platform: 'open_firenet',
+      },
+      'sensor.open_firenet_room_temperature_2': entry(
+        'sensor.open_firenet_room_temperature_2',
+        'room_temperature',
+        'dev2',
+      ),
+      'climate.other_stove': entry('climate.other_stove', 'open_firenet', 'dev2'),
+    };
+    const found = discoverEntities(hass, {});
+    expect(found.climate).toBe('climate.open_firenet');
+    expect(found.room_temperature).toBeUndefined();
+  });
+
+  it('refuses to guess a stove when the configured anchor is unknown and several devices exist', () => {
+    const hass = makeHass();
+    hass.entities = {
+      'climate.stove_one': entry('climate.stove_one', 'open_firenet', 'dev1'),
+      'sensor.open_firenet_room_temperature': entry(
+        'sensor.open_firenet_room_temperature',
+        'room_temperature',
+        'dev1',
+      ),
+      'climate.stove_two': entry('climate.stove_two', 'open_firenet', 'dev2'),
+      'sensor.open_firenet_room_temperature_2': entry(
+        'sensor.open_firenet_room_temperature_2',
+        'room_temperature',
+        'dev2',
+      ),
+    };
+    const found = discoverEntities(hass, { entity: 'climate.unknown' });
+    expect(found.climate).toBeUndefined();
+    expect(found.room_temperature).toBeUndefined();
+  });
+
+  it('exposes only roles the card actually uses', () => {
+    const roles = Object.keys(ROLES) as Role[];
+    expect(roles).toEqual(expect.arrayContaining(['power', 'target_temperature']));
+    for (const dead of [
+      'setback_temperature',
+      'frost_protection_temperature',
+      'room_temperature_offset',
+      'bake_target_temperature',
+      'pellet_hopper_level',
+    ]) {
+      expect(roles).not.toContain(dead);
+    }
   });
 });

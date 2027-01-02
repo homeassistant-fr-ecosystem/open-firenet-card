@@ -121,6 +121,12 @@ describe('open-firenet-card-editor', () => {
     expect('room_temperature' in (received as object)).toBe(false);
   });
 
+  it('does not expose a stored bridge password field', async () => {
+    const el = await mountEditor();
+    expect(el.shadowRoot?.querySelector('input[type=password]')).toBeNull();
+    expect(el.shadowRoot?.textContent).not.toContain('Mot de passe');
+  });
+
   it('offers the open_firenet entities as anchor suggestions', async () => {
     const el = await mountEditor();
     const options = Array.from(el.shadowRoot?.querySelectorAll('datalist option') ?? []).map(

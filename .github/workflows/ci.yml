@@ -199,12 +199,7 @@ jobs:
         run: npm ci
 
       - name: Run npm audit
-        run: |
-          if npm audit --omit=dev --audit-level=moderate; then
-            echo "No known vulnerabilities found."
-          else
-            echo "::warning::Known vulnerabilities detected. Review the output above."
-          fi
+        run: npm audit --audit-level=moderate
 
   e2e:
     name: End-to-end tests

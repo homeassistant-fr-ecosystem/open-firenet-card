@@ -51,7 +51,6 @@
   "switch.heating_schedule": "Calefacción programada",
   "switch.frost_protection": "Antihielo",
   "switch.power": "Encendido",
-  "sensor.target_temperature": "Temperatura objetivo",
   "preset.manual": "Manual",
   "preset.auto": "Auto",
   "preset.comfort": "Confort",
@@ -102,9 +101,5 @@
   "editor.role_overrides_auto": "Detectado automáticamente: {entity}",
   "warning_message": "Mensaje de aviso",
   "error_message": "Mensaje de error",
-  "bridge_password": "Contraseña de la pasarela",
-  "bridge_password_hint": "Contraseña requerida para el firmware 6.0 (modificable en la interfaz Home Assistant)",
-  "power_level": "Nivel de potencia",
-  "target_temperature": "Temperatura objetivo",
   "firmware_update_queue": "Actualización pendiente de enfriamiento del estufa"
 }

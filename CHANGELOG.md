@@ -7,74 +7,131 @@ used by the other Open Firenet repositories (`## Non publié`, `### New` /
 ## Non publié
 
 ### New
-- **Stove power switch.** The card now shows the stove's power switch (`switch.open_firenet_power`, "Power") in the Schedule & protection section, so you can turn the stove on or off from the card (open-firenet integration v2.20+).
-- **Target temperature.** The card now shows the comfort-mode target temperature (`sensor.open_firenet_target_temperature`, "Target Temperature") in the Temperatures section (open-firenet integration v2.20+).
-
-### New
-- **Split log operating time.** The card now shows the "runtime log" sensor
-  (`sensor.open_firenet_log_runtime`, "Fonctionnement bois") in the
-  Consumption & maintenance section, as reported by the open-firenet
-  integration v2.15+.
-
-### Fixes
-- **Split log operating time.** The "runtime log" sensor ("Fonctionnement
-  bois") now shows the value in hours as reported by the open-firenet
-  integration v2.15+ instead of dividing it by 60.
-- When the configured `entity` does not exist, the card now says so (with the
-  entity id) instead of showing an empty card with only its title.
-- A bad `service_interval` value (non-numeric or ≤ 0) no longer draws a `NaN%`
-  maintenance bar: the default interval is used.
-- **Room temperature.** The ambient temperature now comes from the dedicated
-  `room_temperature` sensor (`sensor.open_firenet_room_temperature`) instead of
-  the `current_temperature` attribute of the climate entity, so it matches the
-  value shown in the stove's detail view.
-- **Power bar.** The power slider progress bar now respects the configured
-  `[min, max]` range instead of drawing the raw value as a percentage.
-- **Translations.** Fixed the "uptime" caption in French ("Durée de
-  fonctionnement" instead of "Passerelle") and Spanish ("Tiempo de actividad"
-  instead of "Pasarela").
-- **Fans summary.** The collapsed "Fans" section header now links to the first
-  available fan (`multiair_1` or `multiair_2`) instead of always `multiair_1`.
-- **Entity discovery.** The last-resort entity fallback now also respects the
-  anchor device's `device_id`, so two stoves on the same platform are not
-  confused.
-- **Service calls.** All action methods (`_setHvac`, `_adjustTemp`, `_setPreset`,
-  `_setNumber`, `_toggleSwitch`, `_toggleFan`, `_setFanPreset`) now go through a
-  single `_callServiceForRole` helper, removing duplicated entity-resolution
-  logic.
-- **`_adjustTemp` safety.** A non-numeric or ≤ 0 `target_temp_step` now falls
-  back to 1 instead of producing `NaN`.
-- **Editor.** The `status` section is no longer offered as a toggleable section
-  (it is always visible).
-- **Code cleanup.** Removed the unused `translator` helper and an unused
-  render-cache field; added render tests for temperature clamping, the
-  step-of-1 fallback, and the power slider driven by number-entity attributes.
-
-### New
-- **Editor language field.** The visual editor now exposes the `language`
-  option.
-- **Editor service interval.** The visual editor now exposes the
-  `service_interval` option.
-- **Editor role overrides.** The visual editor now offers per-role entity
-  overrides for every supported role.
+- **Domain-filtered role pickers.** The visual editor now uses Home Assistant's
+  `ha-entity-picker` for role overrides, filtered to the entity domain of each
+  role.
+- **Local demo pages.** `npm run demo` serves a standalone card preview and an
+  editor preview backed by a mocked Home Assistant.
 
 ### Changes
-- **Accessible controls.** Icon-only buttons (temperature −/+, fan and switch
-  toggles) now carry an accessible name, the Wi-Fi bars are hidden from screen
-  readers, and the flame and fan animations stop when the system asks for
-  reduced motion (`prefers-reduced-motion`).
-- The card logs its version to the browser console on load.
-- `getCardSize` now follows the visible and expanded sections instead of a fixed
-  number.
-- Lint also covers the tests.
-- The READMEs show a schematic illustration of the card.
-- Development toolchain updated: ESLint 10, Vitest 5, happy-dom 21, Vite 8 and
-  the Rollup plugins. This clears every `npm audit` finding (including a
-  critical happy-dom issue). Node.js 22.12+ is now required for development, and
-  the CI runs on Node 22 and 24. TypeScript stays on 5.x: the TypeScript ESLint
-  plugin does not support TypeScript 7 yet.
+- **Version handling.** `package.json`, the console banner and the release
+  workflow now use the same version; the release workflow stamps the requested
+  tag into the built bundle.
+- **Security audit.** CI now audits all dependencies (including development
+  tools) and fails on moderate or higher findings.
+- **Documentation.** The README options, sections and roles are aligned across
+  the three guides, the required entity ids are corrected in the main README,
+  and the translation docs mention Italian.
+- **Repository cleanup.** Removed the unused `pnpm-lock.yaml`, an unreferenced
+  screenshot, and the redundant direct `playwright` dependency.
+- **Changelog.** Restored the release history and removed duplicate headings.
+- **Tests.** Added unit and end-to-end regression coverage for the fixes above.
 
-## v0.1.0 (2026-10-16)
+### Fixes
+- **Wrong-stove discovery.** Auto-discovery no longer mixes entities from
+  another stove when the anchor has no `device_id`, and the card does not guess
+  when several stoves are installed.
+- **Read-only fan presets.** Fan preset controls are no longer rendered in
+  read-only mode (`show_controls: false`); the active preset is shown as text.
+- **Stored bridge password removed.** The editor no longer renders or stores a
+  `bridge_password` option, so the card matches `SECURITY.md`.
+- **Dead roles removed.** Unused roles, translations and demo entities that the
+  card never displayed were dropped from discovery, the editor and the docs.
+- **Temperature controls.** Non-finite limits and current temperatures are
+  ignored, and the card no longer sends a redundant `set_temperature` call when
+  already at the minimum or maximum.
+- **Service error banner.** A failed service call now shows its error alongside
+  the card content instead of replacing the whole card.
+- **Error timer.** A new error replaces the previous auto-clear timer, and the
+  timer is cleared on success and when the card is detached.
+- **States context.** Duplicate or stale `states` context responses are dropped
+  and unsubscribed, including responses arriving after the card is removed.
+
+## 1.0.3-b6 (2026-12-31)
+
+### Fixes
+- Remaining French strings in the Italian translation were translated.
+
+## 1.0.3-b5 (2026-12-31)
+
+### New
+- Warning and error messages from the stove are shown in the status section.
+- A firmware update queue indicator is shown while the stove waits to cool down.
+
+### Fixes
+- JSON locale imports work with `require()` in lint-staged.
+- The custom element is registered so E2E tests can load the bundle.
+- Role override inputs render as text fields, and missing Italian keys were added.
+
+## 1.03-b3 (2026-12-31)
+
+### New
+- The editor exposes a bridge password field (later removed; see Non publié).
+
+## 1.03-b2 (2026-12-10)
+
+### New
+- The card shows the stove power switch in the Schedule & protection section.
+- The card shows the comfort-mode target temperature in the Temperatures
+  section (open-firenet integration v2.20+).
+
+## 1.0.3-b1 (2026-11-23)
+
+### New
+- **Editor options.** The visual editor exposes `language`,
+  `service_interval` and per-role entity overrides.
+- **Italian translation.** The card and editor are available in Italian.
+- **Split log operating time.** The "runtime log" sensor is shown in the
+  Consumption & maintenance section (open-firenet integration v2.15+).
+
+### Changes
+- Locales are split into JSON files per language under `src/locales/`.
+- Toolchain updated: ESLint 10, Vitest 5, happy-dom 21, Vite 8 and the Rollup
+  plugins. Node.js 22.12+ is required; CI runs on Node 22 and 24.
+
+### Fixes
+- Power slider progress respects the configured `[min, max]` range.
+- Uptime caption translations in French and Spanish.
+- Collapsed Fans header links to the first available fan.
+- Last-resort entity discovery respects the anchor `device_id`.
+- Action methods share a single `_callServiceForRole` helper.
+- `_adjustTemp` falls back to a step of 1 when `target_temp_step` is unusable.
+- The `status` section is no longer offered as a toggleable section in the editor.
+
+## v1.0.2 (2026-11-20)
+
+### New
+- **Split log operating time.** The "runtime log" sensor shows the value in
+  hours as reported by open-firenet v2.15+.
+- **Spanish translation.** The card and editor are available in Spanish.
+
+### Changes
+- The card logs its version to the browser console on load.
+- `getCardSize` follows the visible and expanded sections.
+
+### Fixes
+- A missing configured `entity` is reported instead of rendering an empty card.
+- A non-numeric or ≤ 0 `service_interval` falls back to the default instead of
+  drawing a `NaN%` maintenance bar.
+- The ambient temperature uses the dedicated `room_temperature` sensor.
+- Action controls carry accessible names, Wi-Fi bars are hidden from screen
+  readers, and animations respect `prefers-reduced-motion`.
+- GitHub Actions bumped to v7 (checkout, upload-artifact).
+
+## v1.0.1 (2026-10-16)
+
+### New
+- **Collapsible sections** keep their key value in the collapsed header and
+  values open Home Assistant's more-info dialog when clicked.
+- **Coloured icons** follow the Home Assistant theme per domain.
+
+### Changes
+- The target-temperature badge was removed from the card header.
+
+### Fixes
+- Resolve the climate entity even when the entity registry is unavailable.
+
+## v1.0.0 (2026-10-16)
 
 ### New
 - First release: a Lovelace card for the
@@ -84,10 +141,5 @@ used by the other Open Firenet repositories (`## Non publié`, `### New` /
   temperature, mode, power, fans).
 - **Auto-discovery**: from a single anchor entity, the card finds every entity of
   the same device.
-- **Collapsible sections** with the key value kept visible in a collapsed
-  header, and clickable values that open Home Assistant's more-info dialog.
-- Per-domain coloured icons, following the Home Assistant theme.
 - Visual editor (no YAML needed) and English/French localisation.
-
-### Fixes
-- Resolve the climate entity even when it carries no translation key.
+- HACS validation, CI and manual release workflows.

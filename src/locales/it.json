@@ -91,7 +91,6 @@
   "editor.expanded_sections": "Espansione predefinita",
   "editor.expanded_sections_hint": "Le altre sezioni sono inizialmente compresse; fai clic sul titolo di una sezione per espanderla.",
   "switch.power": "Potenza",
-  "sensor.target_temperature": "Temperatura target",
   "editor.sections_hint": "La sezione `status` è sempre visibile.",
   "editor.language": "Lingua",
   "editor.language_hint": "Forza la lingua della scheda (en, fr, es, it). Segue Home Assistant per impostazione predefinita.",
@@ -102,9 +101,5 @@
   "editor.role_overrides_auto": "Rilevato automaticamente: {entity}",
   "warning_message": "Messaggio di avviso",
   "error_message": "Messaggio di errore",
-  "bridge_password": "Password del bridge",
-  "bridge_password_hint": "Password del bridge (necessaria per il firmware 6.0, modificabile nell'interfaccia di Home Assistant)",
-  "power_level": "Livello di potenza",
-  "target_temperature": "Temperatura impostata",
   "firmware_update_queue": "Aggiornamento firmware in attesa del raffreddamento della stufa"
 }

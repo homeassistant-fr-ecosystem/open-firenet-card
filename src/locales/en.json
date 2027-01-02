@@ -51,7 +51,6 @@
   "switch.heating_schedule": "Heating schedule",
   "switch.frost_protection": "Frost protection",
   "switch.power": "Power",
-  "sensor.target_temperature": "Target Temperature",
   "preset.manual": "Manual",
   "preset.auto": "Auto",
   "preset.comfort": "Comfort",
@@ -102,9 +101,5 @@
   "editor.role_overrides_auto": "Auto-detected: {entity}",
   "warning_message": "Warning message",
   "error_message": "Error message",
-  "bridge_password": "Bridge password",
-  "bridge_password_hint": "Bridge password (required for firmware 6.0, modifiable in Home Assistant interface)",
-  "power_level": "Power level",
-  "target_temperature": "Target temperature",
   "firmware_update_queue": "Firmware update pending stove cool-down"
 }

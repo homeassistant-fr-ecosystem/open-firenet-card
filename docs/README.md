@@ -76,6 +76,7 @@ title: Pellet stove
 
 | Option | Type | Default | Description |
 |---|---|---|---|
+| `type` | `string` | **Required** | `custom:open-firenet-card` |
 | `entity` | `string` | `climate.open_firenet` | **Anchor** entity: the card derives every other entity of the same device from it. |
 | `title` | `string` | device name | Title shown at the top of the card. |
 | `show_controls` | `bool` | `true` | Show the controls. `false` = read-only card. |
@@ -91,12 +92,12 @@ title: Pellet stove
 |---|---|
 | `status` | Stove state, flame, ambient temperature, target |
 | `climate` | On/off, target ±, mode, power |
-| `temperatures` | Ambient, combustion chamber, mainboard |
+| `temperatures` | Ambient, combustion chamber, mainboard, target temperature |
 | `fans` | MultiAir 1 & 2 fans (on/off, speed, trim) |
-| `consumption` | Pellets consumed, operating hours, maintenance |
+| `consumption` | Pellets consumed, operating hours, split log time, maintenance |
 | `mechanics` | Flue draft (rpm), auger (rpm), air flaps |
 | `bridge` | Wi-Fi (RSSI), uptime, stove link |
-| `schedule` | Heating schedule, frost protection |
+| `schedule` | Heating schedule, frost protection, stove power switch |
 
 The **`status`** section is always visible. All the others are **collapsible**:
 only those listed in `expanded_sections` are expanded on load, the others show
@@ -126,12 +127,10 @@ expanded_sections:
 `climate`, `stove_state`, `connected`, `burning`, `problem`, `hopper_lid`,
 `room_temperature`, `combustion_temperature`, `board_temperature`,
 `pellets_total_kg`, `pellet_hours`, `log_runtime`, `service_countdown_kg`,
-`fan_speed_rpm`, `auger_speed_rpm`, `power_actual_percent`, `air_flaps_percent`,
-`air_flaps_target_percent`, `wifi_rssi`, `uptime_seconds`, `heating_power`,
-`setback_temperature`, `frost_protection_temperature`, `room_temperature_offset`,
-`bake_target_temperature`, `target_temperature`, `multiair_1`, `multiair_2`,
-`multiair_1_area`, `multiair_2_area`, `heating_schedule`, `pellet_hopper_level`,
-`frost_protection`, `power`.
+`fan_speed_rpm`, `auger_speed_rpm`, `power`, `power_actual_percent`,
+`air_flaps_percent`, `air_flaps_target_percent`, `wifi_rssi`, `uptime_seconds`,
+`heating_power`, `target_temperature`, `multiair_1`, `multiair_2`,
+`multiair_1_area`, `multiair_2_area`, `heating_schedule`, `frost_protection`.
 
 ## Example dashboard
 

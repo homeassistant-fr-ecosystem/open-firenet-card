@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { OpenFirenetCard } from '../src/open-firenet-card';
 import type { EntityRegistryEntry, HassEntity, HomeAssistant } from '../src/types';
@@ -229,6 +229,17 @@ describe('open-firenet-card rendering', () => {
     expect(content).toContain('En chauffe');
   });
 
+  it('hides fan preset controls in read-only mode while showing the active preset', async () => {
+    const el = await mount({
+      show_controls: false,
+      expanded_sections: ['fans'],
+    });
+    expect(el.shadowRoot?.querySelector('.fan button')).toBeNull();
+    expect(el.shadowRoot?.querySelector('.fan input')).toBeNull();
+    expect(text(el)).toContain('MultiAir 1');
+    expect(text(el)).toContain('3');
+  });
+
   it('limits rendering to the requested sections', async () => {
     const el = await mount({ sections: ['status'] });
     const content = text(el);
@@ -291,7 +302,7 @@ describe('open-firenet-card rendering', () => {
     ]);
   });
 
-  it('clamps the adjusted temperature to min_temp / max_temp', async () => {
+  it('clamps the adjusted temperature and skips no-op calls at min / max', async () => {
     const calls: Array<[string, string, Record<string, unknown> | undefined]> = [];
     const el = document.createElement('open-firenet-card') as OpenFirenetCard;
     el.setConfig({ entity: 'climate.open_firenet' });
@@ -314,13 +325,20 @@ describe('open-firenet-card rendering', () => {
       b.getAttribute('aria-label')?.includes('Diminuer'),
     );
 
-    // At max (28), increasing stays clamped at 28.
-    hass.states['climate.open_firenet'] = st(
-      'climate.open_firenet',
-      'heat',
-      makeHass().states['climate.open_firenet'].attributes,
-    );
+    // At max (28), increasing does not send a redundant service call.
     hass.states['climate.open_firenet'].attributes.temperature = 28;
+    increase!.dispatchEvent(new Event('click'));
+    await el.updateComplete;
+    expect(calls).toHaveLength(0);
+
+    // At min (14), decreasing does not send a redundant service call.
+    hass.states['climate.open_firenet'].attributes.temperature = 14;
+    decrease!.dispatchEvent(new Event('click'));
+    await el.updateComplete;
+    expect(calls).toHaveLength(0);
+
+    // Just below max: the adjusted value is clamped to max.
+    hass.states['climate.open_firenet'].attributes.temperature = 27.5;
     increase!.dispatchEvent(new Event('click'));
     await el.updateComplete;
     expect(calls).toContainEqual([
@@ -328,15 +346,38 @@ describe('open-firenet-card rendering', () => {
       'set_temperature',
       { entity_id: 'climate.open_firenet', temperature: 28 },
     ]);
+  });
 
-    // At min (14), decreasing stays clamped at 14.
-    hass.states['climate.open_firenet'].attributes.temperature = 14;
-    decrease!.dispatchEvent(new Event('click'));
+  it('ignores non-finite temperature limits and current temperature', async () => {
+    const calls: Array<[string, string, Record<string, unknown> | undefined]> = [];
+    const el = document.createElement('open-firenet-card') as OpenFirenetCard;
+    el.setConfig({ entity: 'climate.open_firenet' });
+    const hass = makeHass();
+    hass.callService = async (d, s, data) => {
+      calls.push([d, s, data]);
+      return undefined;
+    };
+    el.hass = hass;
+    document.body.appendChild(el);
     await el.updateComplete;
+
+    const attrs = hass.states['climate.open_firenet'].attributes as Record<string, unknown>;
+    attrs.min_temp = 'abc';
+    attrs.max_temp = 'Infinity';
+    attrs.temperature = 'not-a-number';
+    const buttons = Array.from(
+      el.shadowRoot?.querySelectorAll('.temp-adjust button.icon') ?? [],
+    );
+    const increase = buttons.find((b) =>
+      b.getAttribute('aria-label')?.includes('Augmenter'),
+    );
+    increase!.dispatchEvent(new Event('click'));
+    await el.updateComplete;
+    // Falls back to the default min (14) then applies the step (1).
     expect(calls).toContainEqual([
       'climate',
       'set_temperature',
-      { entity_id: 'climate.open_firenet', temperature: 14 },
+      { entity_id: 'climate.open_firenet', temperature: 15 },
     ]);
   });
 
@@ -584,6 +625,92 @@ describe('states context (P4)', () => {
 
     el.remove();
     expect(unsubscribed).toBe(true);
+  });
+
+  it('drops a duplicate provider response and keeps the first subscription', async () => {
+    let firstUnsubscribed = false;
+    let secondUnsubscribed = false;
+    const provider = document.createElement('div');
+    provider.addEventListener('context-request', (ev) => {
+      const e = ev as CustomEvent & {
+        context?: unknown;
+        callback?: (states: HomeAssistant['states'], unsubscribe: () => void) => void;
+      };
+      if (e.context !== 'states' || !e.callback) {
+        return;
+      }
+      const first = makeHass().states;
+      first['sensor.open_firenet_stove_state'] = st(
+        'sensor.open_firenet_stove_state',
+        'cleaning',
+      );
+      const second = makeHass().states;
+      second['sensor.open_firenet_stove_state'] = st(
+        'sensor.open_firenet_stove_state',
+        'off',
+      );
+      e.callback(first, () => {
+        firstUnsubscribed = true;
+      });
+      e.callback(second, () => {
+        secondUnsubscribed = true;
+      });
+    });
+    document.body.appendChild(provider);
+
+    const el = document.createElement('open-firenet-card') as OpenFirenetCard;
+    provider.appendChild(el);
+    el.setConfig({ entity: 'climate.open_firenet', sections: ['status'] });
+    el.hass = makeHass();
+    await el.updateComplete;
+
+    expect(secondUnsubscribed).toBe(true);
+    expect(firstUnsubscribed).toBe(false);
+    expect(text(el)).toContain('Nettoyage');
+
+    el.remove();
+    expect(firstUnsubscribed).toBe(true);
+  });
+
+  it('ignores and unsubscribes a context response arriving after disconnect', async () => {
+    let pending:
+      | ((states: HomeAssistant['states'], unsubscribe: () => void) => void)
+      | undefined;
+    const provider = document.createElement('div');
+    provider.addEventListener('context-request', (ev) => {
+      const e = ev as CustomEvent & {
+        context?: unknown;
+        callback?: (states: HomeAssistant['states'], unsubscribe: () => void) => void;
+      };
+      if (e.context === 'states' && e.callback) {
+        pending = e.callback;
+      }
+    });
+    document.body.appendChild(provider);
+
+    const el = document.createElement('open-firenet-card') as OpenFirenetCard;
+    provider.appendChild(el);
+    el.setConfig({ entity: 'climate.open_firenet', sections: ['status'] });
+    el.hass = makeHass();
+    await el.updateComplete;
+
+    el.remove();
+    expect(pending).toBeDefined();
+
+    let unsubscribed = false;
+    const staleStates = makeHass().states;
+    staleStates['sensor.open_firenet_stove_state'] = st(
+      'sensor.open_firenet_stove_state',
+      'cleaning',
+    );
+    pending!(staleStates, () => {
+      unsubscribed = true;
+    });
+
+    expect(unsubscribed).toBe(true);
+    expect(
+      (el as unknown as { _states?: HomeAssistant['states'] })._states,
+    ).toBeUndefined();
   });
 });
 
@@ -900,6 +1027,24 @@ describe('accessibility', () => {
 });
 
 describe('error handling', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function flush(el: OpenFirenetCard): Promise<void> {
+    await Promise.resolve();
+    await Promise.resolve();
+    await el.updateComplete;
+  }
+
+  function stopButton(el: OpenFirenetCard): HTMLButtonElement {
+    const button = Array.from(el.shadowRoot?.querySelectorAll('button') ?? []).find((b) =>
+      b.textContent?.includes('Arrêter'),
+    );
+    expect(button).toBeDefined();
+    return button as HTMLButtonElement;
+  }
+
   it('explains a configured anchor entity that does not exist', async () => {
     const el = await mount({ entity: 'climate.does_not_exist' });
     expect(text(el)).toContain('climate.does_not_exist');
@@ -932,5 +1077,87 @@ describe('error handling', () => {
         'style',
       ) ?? '';
     expect(style).not.toContain('NaN');
+  });
+
+  it('shows a service error banner alongside the card content', async () => {
+    const el = await mount({ sections: ['status', 'climate'], expanded_sections: ['climate'] });
+    const hass = el.hass;
+    hass.callService = () => Promise.reject(new Error('service failed'));
+    stopButton(el).dispatchEvent(new Event('click'));
+    await flush(el);
+
+    expect(text(el)).toContain('service failed');
+    expect(text(el)).toContain('En chauffe');
+    expect(text(el)).toContain('Chauffage');
+    el.remove();
+  });
+
+  it('replaces the auto-clear timer when a second error arrives', async () => {
+    vi.useFakeTimers();
+    const el = await mount({ sections: ['status', 'climate'], expanded_sections: ['climate'] });
+    const hass = el.hass;
+    let message = 'first failure';
+    hass.callService = () => Promise.reject(new Error(message));
+
+    stopButton(el).dispatchEvent(new Event('click'));
+    await flush(el);
+    expect(text(el)).toContain('first failure');
+    expect(vi.getTimerCount()).toBe(1);
+
+    vi.advanceTimersByTime(3000);
+    message = 'second failure';
+    stopButton(el).dispatchEvent(new Event('click'));
+    await flush(el);
+    expect(text(el)).toContain('second failure');
+    expect(vi.getTimerCount()).toBe(1);
+
+    // 6s after the first error, its stale timer must not clear the second one.
+    vi.advanceTimersByTime(3000);
+    await el.updateComplete;
+    expect(text(el)).toContain('second failure');
+
+    // The second error still clears 5s after it appeared.
+    vi.advanceTimersByTime(2000);
+    await el.updateComplete;
+    expect(text(el)).not.toContain('second failure');
+    expect(vi.getTimerCount()).toBe(0);
+    el.remove();
+  });
+
+  it('clears a pending error timer when a later service call succeeds', async () => {
+    vi.useFakeTimers();
+    const el = await mount({ sections: ['status', 'climate'], expanded_sections: ['climate'] });
+    const hass = el.hass;
+    let shouldFail = true;
+    hass.callService = () =>
+      shouldFail ? Promise.reject(new Error('temporary failure')) : Promise.resolve();
+
+    stopButton(el).dispatchEvent(new Event('click'));
+    await flush(el);
+    expect(text(el)).toContain('temporary failure');
+    expect(vi.getTimerCount()).toBe(1);
+
+    vi.advanceTimersByTime(1000);
+    shouldFail = false;
+    stopButton(el).dispatchEvent(new Event('click'));
+    await flush(el);
+    expect(text(el)).not.toContain('temporary failure');
+    expect(vi.getTimerCount()).toBe(0);
+    el.remove();
+  });
+
+  it('clears a pending error timer when the card is removed', async () => {
+    vi.useFakeTimers();
+    const el = await mount({ sections: ['status', 'climate'], expanded_sections: ['climate'] });
+    const hass = el.hass;
+    hass.callService = () => Promise.reject(new Error('failure before removal'));
+
+    stopButton(el).dispatchEvent(new Event('click'));
+    await flush(el);
+    expect(text(el)).toContain('failure before removal');
+    expect(vi.getTimerCount()).toBe(1);
+
+    el.remove();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

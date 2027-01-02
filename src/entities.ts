@@ -30,17 +30,12 @@ export type Role =
   | 'wifi_rssi'
   | 'uptime_seconds'
   | 'heating_power'
-  | 'setback_temperature'
-  | 'frost_protection_temperature'
-  | 'room_temperature_offset'
-  | 'bake_target_temperature'
   | 'target_temperature'
   | 'multiair_1'
   | 'multiair_2'
   | 'multiair_1_area'
   | 'multiair_2_area'
   | 'heating_schedule'
-  | 'pellet_hopper_level'
   | 'frost_protection';
 
 interface RoleSpec {
@@ -71,10 +66,6 @@ export const ROLES: Record<Role, RoleSpec> = {
   wifi_rssi: { domain: 'sensor', key: 'wifi_rssi' },
   uptime_seconds: { domain: 'sensor', key: 'uptime_seconds' },
   heating_power: { domain: 'number', key: 'heating_power' },
-  setback_temperature: { domain: 'number', key: 'setback_temperature' },
-  frost_protection_temperature: { domain: 'number', key: 'frost_protection_temperature' },
-  room_temperature_offset: { domain: 'number', key: 'room_temperature_offset' },
-  bake_target_temperature: { domain: 'number', key: 'bake_target_temperature' },
   target_temperature: { domain: 'sensor', key: 'target_temperature' },
   multiair_1: { domain: 'fan', key: 'multiair_1' },
   multiair_2: { domain: 'fan', key: 'multiair_2' },
@@ -83,7 +74,6 @@ export const ROLES: Record<Role, RoleSpec> = {
   heating_schedule: { domain: 'switch', key: 'heating_schedule' },
   power: { domain: 'switch', key: 'power' },
   frost_protection: { domain: 'switch', key: 'frost_protection' },
-  pellet_hopper_level: { domain: 'sensor', key: 'pellet_hopper_level' },
 };
 
 export type DiscoveredEntities = Partial<Record<Role, string>>;
@@ -97,10 +87,18 @@ export function findAnchorEntity(
     return config.entity;
   }
   const registry = hass.entities ?? {};
-  for (const [id, entry] of Object.entries(registry)) {
-    if (entry.platform === DOMAIN && id.startsWith('climate.')) {
-      return id;
-    }
+  const climates = Object.entries(registry)
+    .filter(([id, entry]) => entry.platform === DOMAIN && id.startsWith('climate.'))
+    .map(([id]) => id);
+  if (climates.includes('climate.open_firenet')) {
+    return 'climate.open_firenet';
+  }
+  if (climates.length === 1) {
+    return climates[0];
+  }
+  if (climates.length > 1) {
+    // Several stoves are installed: do not guess which one the card is for.
+    return undefined;
   }
   if (hass.states['climate.open_firenet']) {
     return 'climate.open_firenet';
@@ -111,7 +109,8 @@ export function findAnchorEntity(
 /** Candidate entity ids belonging to the same device (or, failing that, the integration). */
 function collectCandidates(hass: HomeAssistant, anchor?: string): string[] {
   const registry = hass.entities ?? {};
-  const deviceId = anchor ? registry[anchor]?.device_id ?? undefined : undefined;
+  const anchorEntry = anchor ? registry[anchor] : undefined;
+  const deviceId = anchorEntry?.device_id ?? undefined;
 
   if (deviceId) {
     const byDevice = Object.keys(registry).filter(
@@ -126,6 +125,27 @@ function collectCandidates(hass: HomeAssistant, anchor?: string): string[] {
     (id) => registry[id].platform === DOMAIN,
   );
   if (byPlatform.length) {
+    if (anchorEntry) {
+      // The anchor is registered but has no device binding. Only pair it with
+      // other unbound entities so another stove on the platform is never mixed in.
+      const unassigned = byPlatform.filter((id) => !registry[id].device_id);
+      if (unassigned.length) {
+        return unassigned;
+      }
+      return [];
+    }
+    // The anchor is missing from the registry. Only trust the platform when it
+    // maps to a single unambiguous device (or to unbound entities).
+    const devices = new Set(
+      byPlatform.map((id) => registry[id].device_id).filter((id): id is string => !!id),
+    );
+    if (devices.size === 1) {
+      const [onlyDevice] = devices;
+      return byPlatform.filter((id) => registry[id].device_id === onlyDevice);
+    }
+    if (devices.size > 1) {
+      return [];
+    }
     return byPlatform;
   }
 

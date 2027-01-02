@@ -95,7 +95,12 @@ export class OpenFirenetCard extends LitElement {
   /** Transient service-call error shown to the user (auto-clears after 5s). */
   @state() private _error?: string;
 
+  private _errorTimer?: number;
+
   private _unsubscribe?: () => void;
+
+  /** Invalidates callbacks from context requests that are no longer current. */
+  private _contextToken = 0;
 
   private _cache?: {
     config: OpenFirenetCardConfig;
@@ -161,8 +166,10 @@ export class OpenFirenetCard extends LitElement {
   }
 
   public override disconnectedCallback(): void {
+    this._contextToken++;
     this._unsubscribe?.();
     this._unsubscribe = undefined;
+    this._clearError();
     super.disconnectedCallback();
   }
 
@@ -172,6 +179,10 @@ export class OpenFirenetCard extends LitElement {
    * If no provider answers (older frontend), we keep using `hass.states`.
    */
   private _requestStatesContext(): void {
+    this._unsubscribe?.();
+    this._unsubscribe = undefined;
+    const token = ++this._contextToken;
+    let receiving = true;
     const event = new CustomEvent('context-request', {
       bubbles: true,
       composed: true,
@@ -183,10 +194,23 @@ export class OpenFirenetCard extends LitElement {
     event.context = 'states';
     event.subscribe = true;
     event.callback = (states, unsubscribe) => {
-      this._unsubscribe = unsubscribe;
+      if (token !== this._contextToken || !this.isConnected) {
+        // A response that arrived after disconnect or a newer request.
+        unsubscribe();
+        return;
+      }
+      if (receiving && this._unsubscribe) {
+        // A second provider answered the same request: keep the first subscription.
+        unsubscribe();
+        return;
+      }
+      if (!this._unsubscribe) {
+        this._unsubscribe = unsubscribe;
+      }
       this._states = states;
     };
     this.dispatchEvent(event);
+    receiving = false;
   }
 
   /**
@@ -194,7 +218,7 @@ export class OpenFirenetCard extends LitElement {
    * the entity/device registries, the language, or (via the context) the states.
    */
   protected override shouldUpdate(changed: PropertyValues): boolean {
-    if (changed.has('_config') || changed.has('_sectionOverrides')) {
+    if (changed.has('_config') || changed.has('_sectionOverrides') || changed.has('_error')) {
       return true;
     }
     if (!this.hass) {
@@ -337,13 +361,25 @@ export class OpenFirenetCard extends LitElement {
   private async _call(domain: string, service: string, data: Record<string, unknown>): Promise<void> {
     try {
       await this.hass.callService(domain, service, data);
-      this._error = undefined;
+      this._clearError();
     } catch (err) {
       this._error = err instanceof Error ? err.message : String(err);
-      window.setTimeout(() => {
+      if (this._errorTimer !== undefined) {
+        window.clearTimeout(this._errorTimer);
+      }
+      this._errorTimer = window.setTimeout(() => {
         this._error = undefined;
+        this._errorTimer = undefined;
       }, 5000);
     }
+  }
+
+  private _clearError(): void {
+    if (this._errorTimer !== undefined) {
+      window.clearTimeout(this._errorTimer);
+      this._errorTimer = undefined;
+    }
+    this._error = undefined;
   }
 
   /**
@@ -399,12 +435,18 @@ export class OpenFirenetCard extends LitElement {
     if (!climate || !id) {
       return;
     }
-    const step = Number(climate.attributes.target_temp_step ?? 1);
-    const min = Number(climate.attributes.min_temp ?? 14);
-    const max = Number(climate.attributes.max_temp ?? 28);
-    const current = Number(climate.attributes.temperature ?? min);
-    const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
-    const next = Math.min(max, Math.max(min, current + delta * safeStep));
+    const rawStep = Number(climate.attributes.target_temp_step ?? 1);
+    const rawMin = Number(climate.attributes.min_temp ?? 14);
+    const rawMax = Number(climate.attributes.max_temp ?? 28);
+    const rawCurrent = Number(climate.attributes.temperature ?? rawMin);
+    const step = Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 1;
+    const min = Number.isFinite(rawMin) ? rawMin : 14;
+    const max = Number.isFinite(rawMax) ? rawMax : 28;
+    const current = Number.isFinite(rawCurrent) ? rawCurrent : min;
+    const next = Math.min(max, Math.max(min, current + delta * step));
+    if (next === current) {
+      return;
+    }
     this._callServiceForRole('climate', 'climate', 'set_temperature', {
       temperature: next,
     });
@@ -444,7 +486,8 @@ export class OpenFirenetCard extends LitElement {
       <ha-card>
         <div class="card">
           ${this._renderHeader()}
-          ${serviceError ?? configError ?? this._sections.map((section) => this._renderSection(section))}
+          ${configError ?? this._sections.map((section) => this._renderSection(section))}
+          ${serviceError}
         </div>
       </ha-card>
     `;
@@ -961,16 +1004,22 @@ export class OpenFirenetCard extends LitElement {
               >`}
         </div>
         ${on
-          ? html`<div class="row wrap">
-              ${FAN_PRESETS.map(
-                (p) => html`<button
-                  class="segment ${preset === p ? 'selected' : ''}"
-                  @click=${() => this._setFanPreset(role, p)}
+          ? this._controls
+            ? html`<div class="row wrap">
+                ${FAN_PRESETS.map(
+                  (p) => html`<button
+                    class="segment ${preset === p ? 'selected' : ''}"
+                    @click=${() => this._setFanPreset(role, p)}
+                  >
+                    ${p === 'auto' ? this._t('preset.auto') : p}
+                  </button>`,
+                )}
+              </div>`
+            : html`<div class="row wrap">
+                <span class="muted"
+                  >${preset === 'auto' ? this._t('preset.auto') : preset}</span
                 >
-                  ${p === 'auto' ? this._t('preset.auto') : p}
-                </button>`,
-              )}
-            </div>`
+              </div>`
           : nothing}
         ${trimEntity && this._controls
           ? html`<div class="slider-row">

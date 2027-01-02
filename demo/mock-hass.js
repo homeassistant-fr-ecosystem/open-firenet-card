@@ -43,10 +43,6 @@ export function createMockHass({ language = 'fr', onChange } = {}) {
     entity('sensor.open_firenet_wifi_signal_strength', 'wifi_rssi'),
     entity('sensor.open_firenet_uptime', 'uptime_seconds'),
     entity('number.open_firenet_heating_power', 'heating_power'),
-    entity('number.open_firenet_setback_temperature', 'setback_temperature'),
-    entity('number.open_firenet_frost_protection_temperature', 'frost_protection_temperature'),
-    entity('number.open_firenet_room_temperature_offset', 'room_temperature_offset'),
-    entity('number.open_firenet_bake_target_temperature', 'bake_target_temperature'),
     entity('sensor.open_firenet_target_temperature', 'target_temperature'),
     entity('fan.open_firenet_multiair_1', 'multiair_1'),
     entity('fan.open_firenet_multiair_2', 'multiair_2'),
@@ -55,7 +51,6 @@ export function createMockHass({ language = 'fr', onChange } = {}) {
     entity('switch.open_firenet_heating_schedule', 'heating_schedule'),
     entity('switch.open_firenet_frost_protection', 'frost_protection'),
     entity('switch.open_firenet_power', 'power'),
-    entity('sensor.open_firenet_pellet_hopper_level', 'pellet_hopper_level'),
   ];
 
   const entities = {};
@@ -135,26 +130,6 @@ export function createMockHass({ language = 'fr', onChange } = {}) {
       max: 100,
       step: 5,
     }),
-    'number.open_firenet_setback_temperature': state(
-      'number.open_firenet_setback_temperature',
-      '16',
-      { min: 10, max: 25, step: 0.5 },
-    ),
-    'number.open_firenet_frost_protection_temperature': state(
-      'number.open_firenet_frost_protection_temperature',
-      '5',
-      { min: 2, max: 15, step: 0.5 },
-    ),
-    'number.open_firenet_room_temperature_offset': state(
-      'number.open_firenet_room_temperature_offset',
-      '0',
-      { min: -5, max: 5, step: 0.5 },
-    ),
-    'number.open_firenet_bake_target_temperature': state(
-      'number.open_firenet_bake_target_temperature',
-      '220',
-      { min: 150, max: 280, step: 5 },
-    ),
     'sensor.open_firenet_target_temperature': state(
       'sensor.open_firenet_target_temperature',
       '25',
@@ -183,10 +158,6 @@ export function createMockHass({ language = 'fr', onChange } = {}) {
       'off',
     ),
     'switch.open_firenet_power': state('switch.open_firenet_power', 'on'),
-    'sensor.open_firenet_pellet_hopper_level': state(
-      'sensor.open_firenet_pellet_hopper_level',
-      '64',
-    ),
   };
 
   function touch(entityId, update) {

@@ -40,6 +40,36 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Keep the console banner (src/const.ts), package.json and the built asset
+      # aligned with the requested release tag (leading "v" accepted).
+      - name: Sync version from release tag
+        env:
+          TAG_NAME: ${{ inputs.tag_name }}
+        run: |
+          VERSION="${TAG_NAME#v}"
+          export VERSION
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::Release tag '$TAG_NAME' is not a valid version"
+            exit 1
+          fi
+          node <<'NODE'
+          const fs = require('fs');
+          const version = process.env.VERSION;
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          pkg.version = version;
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          const constPath = 'src/const.ts';
+          const source = fs.readFileSync(constPath, 'utf8');
+          const updated = source.replace(
+            /export const VERSION = '[^']*';/,
+            `export const VERSION = '${version}';`,
+          );
+          if (updated === source) {
+            throw new Error('VERSION constant not found in src/const.ts');
+          }
+          fs.writeFileSync(constPath, updated);
+          NODE
+
       - name: Type check
         run: npm run typecheck
 

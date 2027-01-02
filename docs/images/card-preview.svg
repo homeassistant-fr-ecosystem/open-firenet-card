@@ -2,7 +2,7 @@
   Schematic illustration of the Open Firenet Card (English UI).
   This is a hand-drawn mock-up, not a real screenshot: it documents the layout
   and the kind of values the card shows. The real card follows the Home
-  Assistant theme and language (English and French are provided).
+  Assistant theme and language (English, French, Spanish and Italian are provided).
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="700" viewBox="0 0 440 700" role="img" aria-labelledby="title">
   <title id="title">Illustration of the Open Firenet Card</title>

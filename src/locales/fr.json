@@ -51,7 +51,6 @@
   "switch.heating_schedule": "Chauffage programmé",
   "switch.frost_protection": "Hors-gel",
   "switch.power": "Marche-arrêt",
-  "sensor.target_temperature": "Consigne cible",
   "preset.manual": "Manuel",
   "preset.auto": "Auto",
   "preset.comfort": "Confort",
@@ -102,9 +101,5 @@
   "editor.role_overrides_auto": "Détecté automatiquement : {entity}",
   "warning_message": "Message d'avertissement",
   "error_message": "Message d'erreur",
-  "bridge_password": "Mot de passe de la passerelle",
-  "bridge_password_hint": "Mot de passe requis pour la passerelle firmware 6.0 (modifiable dans l'interface Home Assistant)",
-  "power_level": "Niveau de puissance",
-  "target_temperature": "Consigne de température",
   "firmware_update_queue": "Mise à jour en attente du refroidissement du poêle"
 }

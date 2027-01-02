@@ -28,7 +28,7 @@ body:
     attributes:
       label: Card version
       description: From the browser console (`OPEN-FIRENET-CARD v…`), or the release tag.
-      placeholder: v0.1.0
+      placeholder: v1.0.3-b6
     validations:
       required: true
   - type: input

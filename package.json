@@ -1,6 +1,6 @@
 {
   "name": "open-firenet-card",
-  "version": "0.1.0",
+  "version": "1.0.3-b6",
   "description": "Lovelace card for Open Firenet / RIKA pellet stoves (Home Assistant integration open-firenet-ha)",
   "type": "module",
   "module": "dist/open-firenet-card.js",
@@ -57,7 +57,6 @@
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
     "lit": "^3.3.3",
-    "playwright": "^1.53.0",
     "rollup": "^4.68.6",
     "tslib": "^2.9.1",
     "typescript": "^5.9.3",
